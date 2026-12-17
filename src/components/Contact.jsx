@@ -60,7 +60,7 @@ export default function Contact() {
             <a className="link" href={person.resume}>
               Resume
             </a>
-            <span>Read it here, or save it as a PDF</span>
+            <span>One page, PDF</span>
           </li>
           <li>
             <span className="contact__plain">{person.location}</span>

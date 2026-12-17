@@ -16,11 +16,6 @@ const LINKS = {
     { id: 'experience', label: 'Experience', href: routes.experience, current: true },
     { id: 'contact', label: 'Contact', href: '#contact', spy: true, wide: true },
   ],
-  resume: [
-    { id: 'work', label: 'Work', href: `${routes.home}#work`, wide: true },
-    { id: 'experience', label: 'Experience', href: routes.experience },
-    { id: 'contact', label: 'Contact', href: '#contact', spy: true, wide: true },
-  ],
 };
 
 export default function Nav({ page = 'home' }) {
@@ -89,8 +84,8 @@ export default function Nav({ page = 'home' }) {
               <a
                 className="nav__cv"
                 href={routes.resume}
-                aria-current={page === 'resume' ? 'page' : undefined}
-                data-current={page === 'resume' || undefined}
+                target="_blank"
+                rel="noopener"
               >
                 Resume
               </a>

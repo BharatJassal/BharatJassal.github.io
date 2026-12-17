@@ -2,12 +2,12 @@
 // Numbers come from the resume and from each project's own README and benchmark files.
 // Anything derived from them is computed, never typed in.
 
-// The site has three pages. Paths follow Vite's base, so a subfolder deploy only changes vite.config.js.
+// The site has two pages; the resume is a PDF. Paths follow Vite's base, so a subfolder deploy only changes vite.config.js.
 const BASE = import.meta.env.BASE_URL;
 export const routes = {
   home: BASE,
   experience: `${BASE}experience/`,
-  resume: `${BASE}resume/`,
+  resume: `${BASE}Bharat_Jassal_Resume.pdf`,
 };
 
 export const person = {
@@ -22,9 +22,8 @@ export const person = {
   githubLabel: 'github.com/BharatJassal',
   linkedin: 'https://www.linkedin.com/in/bharat-jassal',
   linkedinLabel: 'linkedin.com/in/bharat-jassal',
-  // The resume is a page on this site; visitors print it or save it as a PDF from there.
-  // No phone number anywhere: people book a call or email instead.
-  resume: `${BASE}resume/`,
+  // The PDF in public/ has no phone number: people email or book a call instead.
+  resume: `${BASE}Bharat_Jassal_Resume.pdf`,
   // Edit this one line when your search changes. Set to '' to hide it.
   availability: 'Looking for 2027 internships',
 };
@@ -274,12 +273,4 @@ export const skills = [
   ['Supabase', ['flow']],
   ['TensorFlow', ['flow']],
   ['Three.js', ['nephro']],
-];
-
-// The resume page's skills, grouped as on the printed resume.
-export const resumeSkills = [
-  ['Languages', ['Python', 'C++', 'C', 'CUDA', 'Java', 'JavaScript', 'HTML and CSS']],
-  ['Frameworks and libraries', ['PyTorch', 'FastAPI', 'React', 'React Native', 'Node.js', 'TensorFlow', 'scikit-learn', 'NumPy']],
-  ['Developer tools', ['Git', 'Docker', 'Linux', 'Bash', 'nvprof', 'Jest']],
-  ['Concepts', ['GPU programming', 'Quantization', 'Performance profiling', 'Machine learning', 'REST APIs', 'Object-oriented design']],
 ];

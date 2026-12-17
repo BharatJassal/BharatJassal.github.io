@@ -33,7 +33,7 @@ function preloadHeroFonts() {
   };
 }
 
-// Three pages: the home page with the figures, /experience/ with the full write-ups, and /resume/.
+// Three pages: the home page with the figures, /experience/ with the full write-ups. The resume is a PDF in public/.
 // Real HTML files keep both URLs working on any static host, with no rewrite rules.
 export default defineConfig({
   plugins: [react(), preloadHeroFonts()],
@@ -42,7 +42,6 @@ export default defineConfig({
       input: {
         home: fileURLToPath(new URL('./index.html', import.meta.url)),
         experience: fileURLToPath(new URL('./experience/index.html', import.meta.url)),
-        resume: fileURLToPath(new URL('./resume/index.html', import.meta.url)),
       },
     },
   },
