@@ -1,0 +1,126 @@
+.contact {
+  padding: clamp(112px, 18vh, 200px) 0 40px;
+}
+
+.contact__kicker {
+  color: var(--ink-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.contact__title {
+  margin-top: clamp(40px, 7vh, 72px);
+  font-size: clamp(44px, 6.4vw, 108px);
+  font-weight: 360;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  max-width: 13em;
+}
+
+.contact__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  margin-top: clamp(48px, 8vh, 88px);
+}
+
+.contact__book {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: clamp(48px, 8vh, 88px);
+}
+
+.contact__book .btn {
+  height: 56px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+.contact__len {
+  padding-left: 0.8em;
+  margin-left: 0.2em;
+  border-left: 1px solid rgba(235, 234, 229, 0.35);
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.contact__book p {
+  font-size: 15px;
+  color: var(--ink-2);
+  max-width: 26em;
+}
+
+.contact__book + .contact__row {
+  margin-top: clamp(28px, 5vh, 48px);
+}
+
+.contact__email {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.2vw, 48px);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: var(--underline);
+  overflow-wrap: anywhere;
+  transition: color 0.25s;
+}
+
+.contact__email:hover {
+  color: var(--accent-ink);
+}
+
+.contact__links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(56px, 9vh, 96px);
+  border-top: 1px solid var(--rule-2);
+}
+
+.contact__links li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 18px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 16px;
+}
+
+.contact__links li > span:last-child {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  overflow-wrap: anywhere;
+}
+
+.contact__plain {
+  color: var(--ink);
+}
+
+.colophon {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px 48px;
+  margin-top: clamp(96px, 16vh, 180px);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.colophon p:first-child {
+  max-width: 44em;
+}
+
+@media (max-width: 860px) {
+  .contact__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .colophon {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

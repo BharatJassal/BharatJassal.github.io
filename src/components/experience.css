@@ -1,0 +1,551 @@
+/* Experience page ------------------------------------------------------------------------------------
+   A reading page. It shares the home page's paper, type and rules, with less motion. */
+
+/* Opening */
+
+.xhead {
+  padding-top: calc(var(--nav-h) + clamp(48px, 10vh, 112px));
+}
+
+.xhead__kicker {
+  color: var(--ink-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.xhead__kicker .sep {
+  padding: 0 0.6em;
+}
+
+.xhead__title {
+  margin-top: clamp(32px, 6vh, 64px);
+  font-size: clamp(64px, 11vw, 184px);
+  font-weight: 380;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  margin-left: -0.04em;
+}
+
+.xhead__row {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px clamp(32px, 5vw, 96px);
+  align-items: start;
+  margin-top: clamp(40px, 7vh, 72px);
+}
+
+.xhead__lede {
+  color: var(--ink-2);
+  max-width: 30em;
+}
+
+.xhead__toc ol {
+  border-top: 1px solid var(--rule-2);
+}
+
+.xhead__toc ol a {
+  display: grid;
+  grid-template-columns: 2.6rem 1fr;
+  align-items: baseline;
+  padding: 9px 0 10px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 15.5px;
+  transition: color 0.25s, padding-left 0.4s var(--ease-out);
+}
+
+.xhead__toc ol a:hover {
+  padding-left: 6px;
+}
+
+.xhead__toc .num {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.xhead__toc a:hover .num {
+  color: var(--accent-ink);
+}
+
+.xhead__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Fig. 8, timeline */
+
+.tl {
+  margin-top: clamp(64px, 10vh, 112px);
+}
+
+.tl__chart {
+  --name-w: clamp(9.5rem, 22%, 17rem);
+  position: relative;
+  padding: 0 0 28px;
+  border-top: 1px solid var(--rule-2);
+  border-bottom: 1px solid var(--rule);
+}
+
+.tl__axis {
+  position: relative;
+  height: 34px;
+  margin-left: var(--name-w);
+}
+
+.tl__year {
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: 10px;
+  padding-left: 6px;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.tl__group {
+  border-top: 1px solid var(--rule);
+}
+
+.tl__glabel {
+  padding: 10px 0 2px;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.tl__row {
+  display: grid;
+  grid-template-columns: var(--name-w) minmax(0, 1fr);
+  align-items: center;
+  min-height: 46px;
+}
+
+.tl__name {
+  display: grid;
+  padding: 6px 16px 6px 0;
+  line-height: 1.25;
+}
+
+.tl__label {
+  font-size: 15px;
+  transition: color 0.25s;
+}
+
+.tl__when {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.tl__name:hover .tl__label {
+  color: var(--accent-ink);
+}
+
+.tl__track {
+  position: relative;
+  height: 46px;
+}
+
+.tl__grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--x) * 100%);
+  width: 1px;
+  background: var(--rule);
+}
+
+.tl__bar {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x) * 100%);
+  width: max(7px, calc(var(--w) * 100%));
+  height: 12px;
+  margin-top: -6px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+.tl__bar--future {
+  width: calc(var(--w) * 100%);
+  background: repeating-linear-gradient(-45deg, var(--ink-3) 0 1px, transparent 1px 5px);
+  outline: 1px solid var(--rule-2);
+  outline-offset: -1px;
+}
+
+.tl__row:hover .tl__bar:not(.tl__bar--future) {
+  background: var(--accent-ink);
+}
+
+.tl__now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--name-w) + (100% - var(--name-w)) * var(--x));
+  width: 1px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* The label sits under the last row, clear of the year labels. */
+.tl__now span {
+  position: absolute;
+  bottom: 6px;
+  right: 5px;
+  font-size: 12px;
+  color: var(--accent-ink);
+  background: var(--paper);
+  padding: 0 3px;
+}
+
+/* Case studies */
+
+.cases {
+  padding-top: clamp(40px, 6vh, 72px);
+}
+
+.cases + .record {
+  padding-top: clamp(112px, 16vh, 184px);
+}
+
+.case {
+  padding-top: clamp(112px, 16vh, 184px);
+  scroll-margin-top: 0;
+}
+
+.case__kicker {
+  color: var(--ink-3);
+  padding-top: 14px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.case__kicker .num {
+  color: var(--accent-ink);
+}
+
+.case__kicker .sep {
+  padding: 0 0.6em;
+  opacity: 0.6;
+}
+
+.case__title {
+  margin-top: clamp(28px, 5vh, 56px);
+  font-size: clamp(52px, 8vw, 128px);
+  font-weight: 380;
+  letter-spacing: -0.045em;
+  line-height: 0.88;
+  margin-left: -0.04em;
+}
+
+.case__dek {
+  margin-top: clamp(20px, 3vh, 32px);
+  font-family: var(--serif);
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.28;
+  letter-spacing: -0.012em;
+  max-width: 26em;
+}
+
+.case__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+  gap: 40px clamp(32px, 5vw, 96px);
+  margin-top: clamp(48px, 8vh, 88px);
+  align-items: start;
+}
+
+.case__meta {
+  border-top: 1px solid var(--rule-2);
+}
+
+.case__meta dl > div {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.case__meta dt {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.case__meta dd {
+  margin-top: 2px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.case__links {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+@media (min-width: 1001px) {
+  .case__meta {
+    position: sticky;
+    top: calc(var(--nav-h) + 32px);
+  }
+}
+
+.case__body {
+  display: grid;
+  gap: clamp(56px, 9vh, 88px);
+  min-width: 0;
+}
+
+.case__sec {
+  display: grid;
+  gap: 24px;
+}
+
+.case__h {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(28px, 2.6vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  max-width: 18em;
+}
+
+.case__body .prose {
+  color: var(--ink-2);
+}
+
+.case__body .prose i {
+  font-style: italic;
+}
+
+.case__list {
+  display: grid;
+  gap: 12px;
+  max-width: 38em;
+  color: var(--ink-2);
+}
+
+.case__list li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.case__list li::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 0.66em;
+  width: 5px;
+  height: 5px;
+  background: var(--ink-3);
+}
+
+.case__list--num {
+  counter-reset: item;
+}
+
+.case__list--num li {
+  padding-left: 34px;
+  counter-increment: item;
+}
+
+.case__list--num li::before {
+  content: counter(item, decimal-leading-zero);
+  width: auto;
+  height: auto;
+  top: 0.18em;
+  left: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent-ink);
+}
+
+.case__list b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* The model's configuration. The home page styles .spec in figures.css, which this page does not load. */
+.spec--light {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
+  max-width: 40em;
+  border-top: 1px solid var(--rule-2);
+  font-size: 14px;
+}
+
+.spec--light .spec__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.spec--light dt {
+  color: var(--ink-2);
+}
+
+@media (max-width: 480px) {
+  .spec--light {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tables */
+
+.bt table,
+.dt table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.bt thead th,
+.dt thead th {
+  padding: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-3);
+  text-align: left;
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.bt tbody th,
+.dt tbody th {
+  padding: 9px 16px 9px 0;
+  font-weight: 400;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: middle;
+}
+
+.bt td,
+.dt td {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bt tbody th {
+  width: 46%;
+}
+
+.bt__unit {
+  text-align: right !important;
+}
+
+.bt__cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bt__bar {
+  flex: 1 1 auto;
+  height: 10px;
+}
+
+.bt__bar i {
+  display: block;
+  width: calc(var(--w) * 100%);
+  height: 100%;
+  background: var(--ink-3);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+.bt[data-in] .bt__bar i {
+  transform: none;
+}
+
+.bt__v {
+  flex: none;
+  min-width: 4.2em;
+  text-align: right;
+}
+
+.bt tr[data-mine] th,
+.bt tr[data-mine] .bt__v {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.bt tr[data-mine] .bt__bar i {
+  background: var(--accent);
+}
+
+.bt tr[data-ref] th,
+.bt tr[data-ref] .bt__v {
+  color: var(--ink-3);
+}
+
+/* A reference measurement is hatched, as on an engineering drawing. */
+.bt tr[data-ref] .bt__bar i {
+  background: repeating-linear-gradient(-45deg, var(--ink-3) 0 1px, transparent 1px 4px);
+  outline: 1px solid var(--ink-3);
+  outline-offset: -1px;
+}
+
+.dt__n {
+  text-align: right !important;
+  padding-left: 12px !important;
+  white-space: nowrap;
+}
+
+.dt tr[data-mine] th,
+.dt tr[data-mine] td {
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+.dt {
+  overflow-x: auto;
+}
+
+@media (max-width: 1000px) {
+  .xhead__row,
+  .case__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .case__meta dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tl__chart {
+    --name-w: 8.6rem;
+  }
+
+  .tl__label {
+    font-size: 13.5px;
+  }
+
+  .tl__year {
+    font-size: 10.5px;
+    padding-left: 3px;
+  }
+
+  .case__meta dl {
+    grid-template-columns: 1fr;
+  }
+
+  .bt tbody th {
+    width: 52%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt__bar i {
+    transition: none;
+    transform: none;
+  }
+
+  .xhead__toc ol a {
+    transition: none;
+  }
+}

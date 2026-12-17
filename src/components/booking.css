@@ -1,0 +1,211 @@
+/* Calendly in a dialog ---------------------------------------------------------------------------- */
+
+.book {
+  width: min(1040px, 100% - 2 * var(--gutter));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule-2);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+.book::backdrop {
+  background: rgba(20, 20, 19, 0.42);
+}
+
+.book[open] {
+  animation: book-in 0.45s var(--ease-out);
+}
+
+.book[open]::backdrop {
+  animation: book-fade 0.3s linear;
+}
+
+@keyframes book-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes book-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The page behind stays put while the dialog is open. */
+html:has(.book[open]) {
+  overflow: hidden;
+}
+
+.book__panel {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 50px);
+}
+
+.book__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 18px clamp(18px, 2.4vw, 32px) 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.book__kicker {
+  color: var(--accent-ink);
+}
+
+.book__title {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+}
+
+.book__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rule-2);
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+}
+
+.book__close:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.book__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.book__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+
+.book__frame {
+  display: block;
+  width: 100%;
+  height: min(720px, 100dvh - 220px);
+  min-height: 520px;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.book__body[data-loaded] .book__frame {
+  opacity: 1;
+}
+
+@keyframes book-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.book__sk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding-top: clamp(32px, 7vh, 64px);
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.book__body[data-loaded] .book__sk {
+  opacity: 0;
+}
+
+.book__sk-title {
+  width: min(220px, 50%);
+  height: 14px;
+  background: var(--paper-3);
+  animation: book-pulse 1.6s ease-in-out infinite;
+}
+
+.book__sk-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  gap: 10px;
+  animation: book-pulse 1.6s ease-in-out infinite;
+}
+
+.book__sk-grid span {
+  height: 36px;
+  background: var(--paper-2);
+}
+
+.book__sk-grid span:nth-child(7n + 2),
+.book__sk-grid span:nth-child(7n + 3),
+.book__sk-grid span:nth-child(7n + 4),
+.book__sk-grid span:nth-child(7n + 5),
+.book__sk-grid span:nth-child(7n + 6) {
+  background: var(--paper-3);
+}
+
+.book__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding: 14px clamp(18px, 2.4vw, 32px) 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.book__foot .sep {
+  padding: 0 0.6em;
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .book {
+    width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border: 0;
+  }
+
+  .book__panel {
+    height: 100%;
+    max-height: none;
+  }
+
+  .book__frame {
+    height: calc(100dvh - 190px);
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book[open],
+  .book[open]::backdrop,
+  .book__sk-title,
+  .book__sk-grid {
+    animation: none;
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "slices": 611,
+  "sliceMm": 0.5,
+  "pixelMm": 0.92,
+  "kidneys": 2,
+  "meshCm3": 395.27,
+  "voxelCm3": 395.27,
+  "errPct": 0.001,
+  "tumorCm3": 7.8
+}

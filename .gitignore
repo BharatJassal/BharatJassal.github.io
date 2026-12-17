@@ -1,0 +1,40 @@
+# Dependencies and build output (rebuilt by npm install / npm run build)
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local tool state
+.claude/
+.codex/
+
+# Python (scripts/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Private documents: keep the source resume and scans off GitHub
+*.docx
+*.pdf
+!public/*.pdf
+data/
+scans/

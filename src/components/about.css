@@ -1,0 +1,41 @@
+.about {
+  padding: clamp(128px, 20vh, 220px) 0 clamp(80px, 12vh, 140px);
+}
+
+.about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: 24px clamp(16px, 2vw, 32px);
+  align-items: baseline;
+}
+
+.about__label {
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+.about__text {
+  font-family: var(--serif);
+  font-size: clamp(30px, 3.6vw, 58px);
+  line-height: 1.14;
+  letter-spacing: -0.022em;
+  font-weight: 400;
+  max-width: 19em;
+}
+
+/* Each word: fully lit once the reading point passes it, dim before. */
+.about__text span {
+  opacity: clamp(0.5, calc((var(--p, 1) * (var(--n) + 8) - var(--i)) * 0.25 + 0.5), 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about__text span {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 760px) {
+  .about__inner {
+    grid-template-columns: 1fr;
+  }
+}
