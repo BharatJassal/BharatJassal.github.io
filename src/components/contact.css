@@ -1,104 +1,232 @@
+/* Footer, shared by both pages. Light paper like everything else. */
+
 .contact {
-  padding: clamp(112px, 18vh, 200px) 0 40px;
+  padding: clamp(112px, 18vh, 200px) 0 32px;
 }
 
-.contact__kicker {
-  color: var(--ink-3);
+.contact__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px 32px;
   padding-top: 14px;
   border-top: 1px solid var(--rule-2);
 }
 
-.contact__title {
-  margin-top: clamp(40px, 7vh, 72px);
-  font-size: clamp(44px, 6.4vw, 108px);
+.contact__kicker,
+.contact__where {
+  color: var(--ink-3);
+}
+
+.contact__time {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+}
+
+/* Live clock ---------------------------------------------------------------------------------- */
+
+.clock {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.clock__time {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: 0;
+}
+
+.clock__sec {
+  color: var(--ink-3);
+}
+
+.clock__tz {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.clock__rel {
+  color: var(--ink-2);
+}
+
+.clock__rel::before {
+  content: '/';
+  margin-right: 10px;
+  color: var(--ink-3);
+}
+
+/* The address, set as type ------------------------------------------------------------------- */
+
+.contact__email {
+  position: relative;
+  display: block;
+  margin-top: clamp(56px, 11vh, 128px);
+  padding-bottom: 0.1em;
+  font-family: var(--serif);
   font-weight: 360;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  max-width: 13em;
+  /* Sized so the whole address spans the measure: it is about 11 ems wide in Newsreader. */
+  font-size: min(calc((100vw - 2 * var(--gutter)) / 11.3), 130px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--ink);
+  transition: color 0.3s;
 }
 
-.contact__row {
+.contact__domain {
+  color: var(--ink-3);
+  transition: color 0.3s;
+}
+
+.contact__email:hover,
+.contact__email:focus-visible {
+  color: var(--accent-ink);
+}
+
+.contact__email:hover .contact__domain,
+.contact__email:focus-visible .contact__domain {
+  color: var(--ink);
+}
+
+/* An amber rule draws under the whole address on hover. */
+.contact__email::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--underline);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.8s var(--ease-out);
+}
+
+.contact__email:hover::after,
+.contact__email:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Each letter rises into place in reading order as the footer arrives. --p runs 0..1. */
+.contact__ch {
+  --q: clamp(0, calc(var(--p, 1) * 2 - var(--i) / var(--n)), 1);
+  display: inline-block;
+  white-space: pre;
+  opacity: calc(0.12 + var(--q) * 0.88);
+  transform: translate3d(0, calc((1 - var(--q)) * 0.42em), 0);
+  will-change: transform;
+}
+
+/* Actions ------------------------------------------------------------------------------------- */
+
+.contact__act {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px 28px;
-  margin-top: clamp(48px, 8vh, 88px);
+  gap: 14px 16px;
+  margin-top: clamp(28px, 5vh, 48px);
 }
 
-.contact__book {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 24px;
-  margin-top: clamp(48px, 8vh, 88px);
-}
-
-.contact__book .btn {
-  height: 56px;
-  padding: 0 26px;
-  font-size: 16px;
+.contact__act .btn {
+  height: 52px;
+  padding: 0 24px;
 }
 
 .contact__len {
   padding-left: 0.8em;
   margin-left: 0.2em;
-  border-left: 1px solid rgba(235, 234, 229, 0.35);
+  border-left: 1px solid currentColor;
   font-weight: 400;
-  opacity: 0.8;
+  opacity: 0.7;
 }
 
-.contact__book p {
-  font-size: 15px;
+.contact__blurb {
+  font-size: 14.5px;
   color: var(--ink-2);
   max-width: 26em;
+  margin-left: 8px;
 }
 
-.contact__book + .contact__row {
-  margin-top: clamp(28px, 5vh, 48px);
-}
-
-.contact__email {
-  font-family: var(--serif);
-  font-size: clamp(26px, 3.2vw, 48px);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.16em;
-  text-decoration-color: var(--underline);
-  overflow-wrap: anywhere;
-  transition: color 0.25s;
-}
-
-.contact__email:hover {
-  color: var(--accent-ink);
-}
+/* Links as a ruled index ---------------------------------------------------------------------- */
 
 .contact__links {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: clamp(56px, 9vh, 96px);
+  margin-top: clamp(64px, 11vh, 120px);
   border-top: 1px solid var(--rule-2);
 }
 
 .contact__links li {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 16px 16px 18px 0;
   border-bottom: 1px solid var(--rule);
-  font-size: 16px;
 }
 
-.contact__links li > span:last-child {
-  font-size: 13.5px;
+.contact__links a {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 18px 0 16px;
+}
+
+.contact__n {
+  font-size: 12.5px;
   color: var(--ink-3);
-  overflow-wrap: anywhere;
+  transition: color 0.3s;
 }
 
-.contact__plain {
-  color: var(--ink);
+.contact__label {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.6vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  transition: transform 0.6s var(--ease-out);
 }
+
+.contact__note {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+  text-align: right;
+  overflow-wrap: anywhere;
+  transition: color 0.3s;
+}
+
+/* A hairline in ink fills the row's bottom rule on hover. */
+.contact__links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.contact__links a:hover::after,
+.contact__links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.contact__links a:hover .contact__label,
+.contact__links a:focus-visible .contact__label {
+  transform: translateX(0.3em);
+}
+
+.contact__links a:hover .contact__n,
+.contact__links a:hover .contact__note {
+  color: var(--accent-ink);
+}
+
+/* Colophon ------------------------------------------------------------------------------------ */
 
 .colophon {
   display: flex;
@@ -114,13 +242,44 @@
   max-width: 44em;
 }
 
-@media (max-width: 860px) {
-  .contact__links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.colophon__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  white-space: nowrap;
+}
 
+@media (max-width: 860px) {
   .colophon {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact__links a {
+    grid-template-columns: 2.4em minmax(0, 1fr);
+  }
+
+  .contact__note {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .contact__blurb {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__ch {
+    opacity: 1;
+    transform: none;
+  }
+
+  .contact__email::after,
+  .contact__links a::after,
+  .contact__label {
+    transition: none;
   }
 }

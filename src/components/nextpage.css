@@ -1,46 +1,106 @@
+/* The hand-over to the second page. --p runs 0..1 as the block rises into view (1 without JS). */
+
 .nextpage {
+  --p: 1;
+  padding-top: clamp(24px, 6vh, 64px);
   padding-bottom: clamp(24px, 6vh, 72px);
 }
 
 .nextpage__link {
+  position: relative;
   display: grid;
-  gap: clamp(16px, 3vh, 28px);
+  gap: clamp(18px, 3vh, 32px);
   padding-top: 14px;
-  border-top: 1px solid var(--rule-2);
+}
+
+/* The top rule draws across with scroll, then thickens to ink on hover. */
+.nextpage__rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--ink);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+
+.nextpage__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
 }
 
 .nextpage__label {
   color: var(--ink-3);
 }
 
+.nextpage__page {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+/* The word ------------------------------------------------------------------------------------ */
+
 .nextpage__title {
-  position: relative;
-  justify-self: start;
-  font-size: clamp(64px, 11vw, 184px);
-  font-weight: 380;
-  letter-spacing: -0.045em;
+  display: flex;
+  font-size: min(calc((100vw - 2 * var(--gutter)) / 4.85), 300px);
+  font-weight: 360;
+  letter-spacing: -0.05em;
   line-height: 0.9;
-  margin-left: -0.04em;
-  padding-bottom: 0.08em;
+  margin-left: -0.05em;
 }
 
-/* A rule draws under the word on hover or focus. */
-.nextpage__title::after {
-  content: '';
-  position: absolute;
-  left: 0.04em;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--ink);
-  transform: scaleX(0);
-  transform-origin: left;
+/* Each letter is a window. Inside it the letter rises with scroll, and on hover it rolls up to
+   reveal an identical copy beneath, so the word turns over in a ripple from the left. */
+.nextpage__ch {
+  --q: clamp(0, calc(var(--p) * 1.5 - var(--i) / var(--n) * 0.5), 1);
+  display: block;
+  overflow: hidden;
+  margin: -0.06em 0 -0.12em;
+}
+
+.nextpage__rise {
+  display: block;
+  transform: translate3d(0, calc((1 - var(--q)) * 104%), 0);
+  will-change: transform;
+}
+
+.nextpage__roll {
+  position: relative;
+  display: block;
   transition: transform 0.7s var(--ease-out);
+  transition-delay: calc(var(--i) * 26ms);
 }
 
-.nextpage__link:hover .nextpage__title::after,
-.nextpage__link:focus-visible .nextpage__title::after {
-  transform: scaleX(1);
+.nextpage__a,
+.nextpage__b {
+  display: block;
+  padding: 0.06em 0.012em 0.2em;
+}
+
+.nextpage__b {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  color: var(--accent-ink);
+}
+
+.nextpage__link:hover .nextpage__roll,
+.nextpage__link:focus-visible .nextpage__roll {
+  transform: translate3d(0, -100%, 0);
+}
+
+/* Below the word ------------------------------------------------------------------------------ */
+
+.nextpage__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: 24px clamp(16px, 2vw, 32px);
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
 }
 
 .nextpage__sub {
@@ -49,11 +109,70 @@
   line-height: 1.3;
   letter-spacing: -0.01em;
   color: var(--ink-2);
-  max-width: 28em;
+  max-width: 20em;
+}
+
+.nextpage__toc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px clamp(16px, 2vw, 32px);
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+
+.nextpage__toc > span {
+  --q: clamp(0, calc(var(--p) * 2.2 - 1 - var(--i) * 0.12), 1);
+  display: flex;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule);
+  opacity: calc(0.2 + var(--q) * 0.8);
+  transition: color 0.3s;
+  transition-delay: calc(var(--i) * 40ms);
+}
+
+.nextpage__toc .num {
+  font-size: 12.5px;
+  color: var(--ink-3);
+  padding-top: 0.1em;
+}
+
+.nextpage__link:hover .nextpage__toc > span {
+  color: var(--ink);
+}
+
+@media (max-width: 760px) {
+  .nextpage__foot {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .nextpage__toc {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nextpage__title::after {
+  .nextpage__rule,
+  .nextpage__rise {
+    transform: none;
+  }
+
+  .nextpage__toc > span {
+    opacity: 1;
+  }
+
+  .nextpage__roll {
     transition: none;
+  }
+
+  .nextpage__link:hover .nextpage__roll,
+  .nextpage__link:focus-visible .nextpage__roll {
+    transform: none;
+  }
+
+  .nextpage__link:hover .nextpage__a {
+    color: var(--accent-ink);
   }
 }

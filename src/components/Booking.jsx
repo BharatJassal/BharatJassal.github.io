@@ -91,16 +91,11 @@ export default function BookButton({ className = 'btn', children }) {
                 onLoad={() => setLoaded(true)}
               />
             ) : null}
-            {/* Until Calendly arrives: the shape of a month, so the dialog never sits empty. */}
-            <div className="book__sk" aria-hidden={loaded}>
-              <span className="book__sk-title" />
-              <span className="book__sk-grid">
-                {Array.from({ length: 35 }, (_, i) => (
-                  <span key={i} />
-                ))}
-              </span>
-              <span className="sr-only">Loading the calendar</span>
-            </div>
+            {/* Until Calendly arrives: one plain line of status, so the dialog never sits empty. */}
+            <p className="book__wait" aria-hidden={loaded} role="status">
+              <span className="num">calendly.com</span>
+              <span>Loading the calendar</span>
+            </p>
           </div>
 
           <footer className="book__foot">

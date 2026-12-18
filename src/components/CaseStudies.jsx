@@ -1,15 +1,103 @@
+import { Children, cloneElement, isValidElement, useLayoutEffect, useRef } from 'react';
 import { engine, engineDetail as ed, nephro, flow, projects, qwen } from '../content.js';
 import { fmt } from '../lib/math.js';
+import { addScene } from '../lib/scroll.js';
 import { fx } from './Times.jsx';
+import Counter from './Counter.jsx';
 import { BarTable, DataTable } from './Tables.jsx';
+import { Shift, FigBytes, FigTrigger } from './CaseFigures.jsx';
 
-// The three projects in full. Every number is read from content.js, which takes them from each
-// project's README and benchmark files.
+// The three projects in full, set like chapters of a technical monograph: a dek, the results in
+// one ledger, numbered sections with a contents list that follows the reader, and figures
+// numbered in order down the page. Every number is read from content.js, which takes them from
+// each project's README and benchmark files.
 
 const P = Object.fromEntries(projects.map((p) => [p.id, p]));
 
-function Case({ id, label, title, dek, facts, links, children }) {
+// A section counts as being read once its top passes this fraction of the screen.
+const LINE = 0.4;
+
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
+// Contents for one case. Each entry carries the reader's progress through its section, written
+// straight to the DOM from the shared scroll loop so a scroll frame never re-renders React.
+function CaseToc({ secs, title }) {
+  const ref = useRef(null);
+  const key = secs.map((s) => s.id).join(' ');
+  useLayoutEffect(() => {
+    const items = [...ref.current.querySelectorAll('li')];
+    const removers = secs.map((s, i) => {
+      const el = document.getElementById(s.id);
+      const li = items[i];
+      if (!el || !li) return null;
+      return addScene(
+        el,
+        (v) => {
+          li.style.setProperty('--p', v.toFixed(3));
+          const state = v <= 0 ? 'todo' : v >= 1 ? 'done' : 'now';
+          if (li.dataset.state !== state) {
+            li.dataset.state = state;
+            const a = li.firstChild;
+            if (state === 'now') a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+          }
+        },
+        { range: (top, h, vh) => [top - vh * LINE, top + h - vh * LINE] },
+      );
+    });
+    return () => removers.forEach((r) => r && r());
+    // The list only changes when the sections do.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return (
+    <nav className="ctoc" aria-label={`${title}, sections`}>
+      <p className="ctoc__k">In this case</p>
+      <ol ref={ref}>
+        {secs.map((s) => (
+          <li key={s.id} data-state="todo">
+            <a href={`#${s.id}`}>
+              <span className="num ctoc__n">{s.n}</span>
+              <span className="ctoc__t">{s.title}</span>
+            </a>
+            <span className="ctoc__bar" aria-hidden="true" />
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+// The results, read before the write-up. [value, unit, label]
+function Ledger({ items }) {
+  return (
+    <dl className="ledger">
+      {items.map(([v, unit, label]) => (
+        <div className="ledger__item" key={label}>
+          <dt className="ledger__label">{label}</dt>
+          <dd className="ledger__v">
+            <span className="display">{v}</span>
+            {unit ? <span className="ledger__u">{unit}</span> : null}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function Case({ id, label, title, dek, ledger, facts, links, next, children }) {
   const p = P[id];
+  const ch = Number(p.n);
+  const kids = Children.toArray(children).filter(isValidElement);
+  const secs = kids.map((c, i) => ({
+    id: `${id}-${slug(c.props.title)}`,
+    n: `${ch}.${i + 1}`,
+    title: c.props.title,
+  }));
   return (
     <article className="case wrap" id={id} aria-labelledby={`${id}-case-title`}>
       <header className="case__head">
@@ -24,11 +112,13 @@ function Case({ id, label, title, dek, facts, links, children }) {
           {title}
         </h2>
         <p className="case__dek">{dek}</p>
+        {ledger ? <Ledger items={ledger} /> : null}
       </header>
 
       <div className="case__grid">
         <aside className="case__meta" aria-label={`${title} at a glance`}>
-          <dl>
+          <CaseToc secs={secs} title={title} />
+          <dl className="case__facts">
             {facts.map(([k, v]) => (
               <div key={k}>
                 <dt>{k}</dt>
@@ -46,16 +136,32 @@ function Case({ id, label, title, dek, facts, links, children }) {
             ))}
           </ul>
         </aside>
-        <div className="case__body">{children}</div>
+        <div className="case__body">
+          {kids.map((c, i) => cloneElement(c, { id: secs[i].id, n: secs[i].n }))}
+          {next ? (
+            <p className="case__end">
+              <span className="case__endmark" aria-hidden="true" />
+              <span className="case__endk">End of {p.n}</span>
+              <a className="case__next" href={next.href}>
+                <span className="num">{next.n}</span> {next.label}
+              </a>
+            </p>
+          ) : null}
+        </div>
       </div>
     </article>
   );
 }
 
-function Sec({ title, children }) {
+function Sec({ id, n, title, children }) {
   return (
-    <section className="case__sec">
-      <h3 className="case__h">{title}</h3>
+    <section className="case__sec" id={id} aria-labelledby={`${id}-h`}>
+      <h3 className="case__h" id={`${id}-h`}>
+        <span className="case__hn num" aria-hidden="true">
+          {n}
+        </span>
+        <span>{title}</span>
+      </h3>
       {children}
     </section>
   );
@@ -72,13 +178,19 @@ export function CaseEngine() {
       dek={fx(
         `Qwen2.5-0.5B, written from scratch in PyTorch and CUDA. ${engine.tokPerSec} tokens a second on one GTX 1080 Ti, ${engine.vsLlamaCpp}× llama.cpp on the same card.`,
       )}
+      ledger={[
+        [<Counter key="v" value={engine.tokPerSec} />, 'tok/s', 'Decode speed at batch 1'],
+        [fx(`${engine.vsLlamaCpp}×`), null, 'llama.cpp on the same card'],
+        [fx(`${engine.sizeReduction}×`), null, 'Smaller weights in INT8'],
+        [<Counter key="v" value={engine.batchedTokPerSec} />, 'tok/s', `Across ${engine.concurrent} requests`],
+      ]}
       facts={[
         ['Role', 'Solo project'],
         ['Stack', 'CUDA, C++, Python, PyTorch, FastAPI, Docker'],
         ['Hardware', 'GTX 1080 Ti, Pascal, 2017'],
-        ['Result', `${engine.tokPerSec} tok/s at batch 1, ${engine.batchedTokPerSec} tok/s across ${engine.concurrent} requests`],
       ]}
       links={[['Source on GitHub', engine.repo]]}
+      next={{ href: '#nephrorx', n: P.nephrorx.n, label: P.nephrorx.name }}
     >
       <Sec title="What it is">
         <div className="prose">
@@ -89,14 +201,20 @@ export function CaseEngine() {
             arrive together.
           </p>
         </div>
-        <dl className="spec spec--light">
-          {qwen.map(([k, v]) => (
-            <div className="spec__row" key={k}>
-              <dt>{k}</dt>
-              <dd className="num">{v}</dd>
-            </div>
-          ))}
-        </dl>
+        <figure>
+          <dl className="spec spec--light">
+            {qwen.map(([k, v]) => (
+              <div className="spec__row" key={k}>
+                <dt>{k}</dt>
+                <dd className="num">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <figcaption className="figcap">
+            <b>Fig. 2</b> Qwen2.5-0.5B as the engine builds it, from the model&rsquo;s published
+            configuration.
+          </figcaption>
+        </figure>
       </Sec>
 
       <Sec title="Correct before fast">
@@ -115,7 +233,8 @@ export function CaseEngine() {
           </p>
         </div>
         <DataTable
-          caption="Correctness checks"
+          n={3}
+          caption="Correctness checks. Each optimization had to pass before it was kept."
           head={['Check', 'Result']}
           rows={[
             ['Logits vs Hugging Face, FP32', 'max diff 6.1e-5'],
@@ -134,6 +253,9 @@ export function CaseEngine() {
             {fmt(ed.modelMbFp32)} MB to {fmt(ed.modelMbInt8)} MB, and perplexity on 1,024 tokens of{' '}
             <i>Pride and Prejudice</i> moved from {ed.pplFp32} to {ed.pplInt8}, under 1%.
           </p>
+        </div>
+        <FigBytes n={4} />
+        <div className="prose">
           <p>
             It also made decoding slower. PyTorch has no INT8 matrix-vector product, so every call
             converted the weights back to FP32 first. Decoding one token is memory-bound, one
@@ -142,6 +264,7 @@ export function CaseEngine() {
           </p>
         </div>
         <BarTable
+          n={5}
           label="INT8 GEMV on the 4864×896 gate/up projection"
           unit="µs per call"
           lower
@@ -172,7 +295,28 @@ export function CaseEngine() {
             {ed.stepMsBefore} ms to {ed.stepMsAfter} ms under the profiler.
           </p>
         </div>
+        <Shift
+          n={6}
+          title="One INT8 decode step under nvprof"
+          rows={[
+            { label: 'Kernels launched', before: engine.kernelsBefore, after: engine.kernelsAfter },
+            {
+              label: 'GPU idle',
+              before: engine.idleBefore,
+              after: engine.idleAfter,
+              format: (v) => `${v}%`,
+            },
+            {
+              label: 'Step time',
+              before: ed.stepMsBefore,
+              after: ed.stepMsAfter,
+              format: (v) => `${fmt(v, 2)} ms`,
+            },
+          ]}
+          caption="Idle time is before and after CUDA graphs. Kernel count and step time run from before graphs to after merging projections and fusing kernels."
+        />
         <BarTable
+          n={7}
           label="Decode speed, one step at a time"
           unit="tok/s"
           rows={ed.climb.map(([n, v], i) => [n, v, i === ed.climb.length - 1])}
@@ -191,6 +335,7 @@ export function CaseEngine() {
           </p>
         </div>
         <BarTable
+          n={8}
           label="Decode speed on a GTX 1080 Ti"
           unit="tok/s"
           rows={ed.baselines}
@@ -214,6 +359,25 @@ export function CaseEngine() {
             s through a serial queue.
           </p>
         </div>
+        <Shift
+          n={9}
+          title={`Eight requests at once, served one at a time and then batched`}
+          rows={[
+            {
+              label: 'Throughput, INT8',
+              before: ed.serialAt8,
+              after: engine.batchedTokPerSec,
+              format: (v) => `${fmt(v, v % 1 ? 1 : 0)} tok/s`,
+            },
+            {
+              label: 'Last of 8 clients done',
+              before: engine.lastDoneSerial,
+              after: engine.lastDoneBatched,
+              format: (v) => `${fmt(v, 1)} s`,
+            },
+          ]}
+          caption={`Throughput is combined across ${engine.concurrent} requests. The finish time is from an HTTP load test with ${engine.concurrent} clients firing at once.`}
+        />
       </Sec>
 
       <Sec title="What is left">
@@ -245,12 +409,18 @@ export function CaseNephro() {
         ['My part', 'Imaging pipeline and 3D viewer'],
         ['Team', 'Bharat Jassal, Ben Probert, Jasjeet Singh Soor'],
         ['Stack', 'Python, NumPy, scikit-image, trimesh, Flask, React, Three.js, Docker'],
-        ['Result', `${p(nephro.meanErrAfter)} mean volume error on ${nephro.scans} public CT scans`],
+      ]}
+      ledger={[
+        [nephro.meanErrAfter, '%', `Mean volume error, down from ${p(nephro.meanErrBefore)}`],
+        [<Counter key="v" value={nephro.scans} duration={1200} />, null, `Public ${nephro.dataset} CT scans checked`],
+        [nephro.medianSec, 's', 'Median time per scan'],
+        [nephro.days, 'days', `Hackathon build, team of ${nephro.team}`],
       ]}
       links={[
         ['Source on GitHub', nephro.repo],
         ['Benchmark method', `${nephro.repo}/tree/main/bench`],
       ]}
+      next={{ href: '#flowsheet', n: P.flowsheet.n, label: P.flowsheet.name }}
     >
       <Sec title="What it does">
         <div className="prose">
@@ -284,14 +454,21 @@ export function CaseNephro() {
             {p(nephro.maxErrBefore)} at worst. One line was responsible for most of it.
           </p>
         </div>
-        <DataTable
-          caption={`Volume error on ${nephro.scans} ${nephro.dataset} scans`}
-          head={['', 'Mean error', 'Median', 'Worst', 'Median time']}
-          mark={1}
+        <Shift
+          n={10}
+          title={`Volume error against expert masks, ${nephro.scans} ${nephro.dataset} scans`}
+          log={{
+            range: [0.01, 10],
+            ticks: [0.01, 0.1, 1, 10],
+            tick: (t) => `${t}%`,
+            ref: { at: 1, label: 'CI fails above 1%' },
+          }}
           rows={[
-            ['Hackathon code', p(nephro.meanErrBefore), p(nephro.medianErrBefore), p(nephro.maxErrBefore), '0.50 s'],
-            ['After the fix', p(nephro.meanErrAfter), p(nephro.medianErrAfter), p(nephro.maxErrAfter), `${nephro.medianSec} s`],
+            { label: 'Mean error', before: nephro.meanErrBefore, after: nephro.meanErrAfter, format: p },
+            { label: 'Median error', before: nephro.medianErrBefore, after: nephro.medianErrAfter, format: p },
+            { label: 'Worst scan', before: nephro.maxErrBefore, after: nephro.maxErrAfter, format: p },
           ]}
+          caption={`Hackathon code against the fixed pipeline, on a log scale: each gridline is ten times the last. The median time per scan went from ${fmt(nephro.medianSecBefore, 2)} s to ${nephro.medianSec} s for the full-resolution mesh.`}
         />
       </Sec>
 
@@ -347,12 +524,18 @@ export function CaseFlow() {
       facts={[
         ['Stack', 'React, Vite, TensorFlow.js with BlazeFace, pdf.js'],
         ['Runs', 'In the browser, with no account; video and scores never leave the device'],
-        ['Trigger', `${flow.windowS} s mean past ±${flow.thresholdDeg}°, then a ${flow.cooldownS} s lockout`],
+      ]}
+      ledger={[
+        [flow.hz, null, 'Head readings a second'],
+        [flow.windowS, 's', 'Window the mean is taken over'],
+        [`±${flow.thresholdDeg}°`, null, 'Mean yaw that turns the page'],
+        [flow.cooldownS, 's', 'Lockout after each turn'],
       ]}
       links={[
         ['Try it live', flow.demo],
         ['Source on GitHub', flow.repo],
       ]}
+      next={{ href: '#experience', n: '04', label: 'Teaching and work' }}
     >
       <Sec title="Reading the head">
         <div className="prose">
@@ -387,6 +570,7 @@ export function CaseFlow() {
             second after the head gets there, and two turns inside {flow.cooldownS} seconds need a hand.
           </p>
         </div>
+        <FigTrigger n={11} />
       </Sec>
 
       <Sec title="Rebuilt to be tried in seconds">

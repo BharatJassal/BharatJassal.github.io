@@ -1,7 +1,8 @@
 /* Home page: the index of the three projects ------------------------------------------------- */
 
 .workhead {
-  padding-top: clamp(64px, 10vh, 120px);
+  --wh: 1;
+  padding-top: clamp(72px, 12vh, 144px);
 }
 
 .workhead__top {
@@ -11,9 +12,7 @@
   align-items: baseline;
   gap: 8px 24px;
   padding-top: 14px;
-  padding-bottom: 14px;
   border-top: 1px solid var(--rule-2);
-  border-bottom: 1px solid var(--rule-2);
 }
 
 .workhead__label {
@@ -25,30 +24,108 @@
   color: var(--ink-3);
 }
 
+/* Month ruler: when each project ran. */
+
+.ruler {
+  margin: 28px 0 0;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--rule-2);
+}
+
+.ruler__track {
+  position: relative;
+  height: 44px;
+  margin-left: 3.4rem;
+}
+
+.ruler__tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 5px;
+  background: var(--rule-2);
+}
+
+.ruler__tick--year {
+  height: 12px;
+  background: var(--ink-3);
+}
+
+.ruler__label {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  font-size: 11px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.ruler__span {
+  position: absolute;
+  height: 5px;
+  min-width: 5px;
+  background: var(--ink);
+  transition: background-color 0.3s;
+}
+
+.ruler__span[data-on] {
+  background: var(--accent);
+}
+
+.ruler__n {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10.5px;
+  line-height: 1;
+  color: var(--ink-3);
+  opacity: var(--wh);
+}
+
+.ruler__span[data-on] .ruler__n {
+  color: var(--accent-ink);
+}
+
+/* The rows. */
+
+.workhead__list > li {
+  --row: clamp(0, calc(var(--wh) * 3 - var(--i) * 0.9), 1);
+}
+
 .workhead__row {
   position: relative;
   display: grid;
-  grid-template-columns: 3.4rem minmax(0, 6fr) minmax(0, 4fr) auto;
-  align-items: baseline;
-  gap: 8px 16px;
-  padding: 18px 0 20px;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: 3.4rem minmax(0, 5fr) minmax(0, 3fr) 112px 8.4rem 3.2rem;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 22px 0 24px;
 }
 
+/* Each row's rule draws itself in as the index scrolls into view, then darkens on hover. */
+.workhead__row::before,
 .workhead__row::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 1px;
-  background: var(--ink);
-  transform: scaleX(0);
   transform-origin: left;
-  transition: transform 0.6s var(--ease-out);
 }
 
-.workhead__row:hover::after,
+.workhead__row::before {
+  background: var(--rule-2);
+  transform: scaleX(var(--row));
+}
+
+.workhead__row::after {
+  background: var(--ink);
+  transform: scaleX(0);
+  transition: transform 0.7s var(--ease-out);
+}
+
+.workhead__row[data-on]::after,
 .workhead__row:focus-visible::after {
   transform: scaleX(1);
 }
@@ -59,30 +136,101 @@
   transition: color 0.3s;
 }
 
-.workhead__row:hover .workhead__n {
+.workhead__row[data-on] .workhead__n {
   color: var(--accent-ink);
 }
 
 .workhead__name {
   font-family: var(--serif);
-  font-size: clamp(28px, 3.2vw, 52px);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  transition: transform 0.6s var(--ease-out);
+  font-size: clamp(30px, 3.6vw, 60px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+  opacity: calc(0.25 + var(--row) * 0.75);
+  transform: translateY(calc((1 - var(--row)) * 18px));
+  transition:
+    transform 0.7s var(--ease-out),
+    color 0.3s;
 }
 
-.workhead__row:hover .workhead__name {
-  transform: translateX(10px);
+.workhead__row[data-on] .workhead__name {
+  transform: translateX(12px);
 }
 
 .workhead__kind {
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--ink-2);
 }
 
+.workhead__metric {
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: right;
+  transition: color 0.3s;
+}
+
+.workhead__row[data-on] .workhead__metric {
+  color: var(--accent-ink);
+}
+
 .workhead__year {
-  font-size: 13.5px;
+  font-size: 13px;
   color: var(--ink-3);
+  text-align: right;
+}
+
+/* The small figures. Ink at rest; the part that matters turns orange on hover. */
+
+.spark {
+  width: 112px;
+  height: 30px;
+  overflow: visible;
+}
+
+.spark__bar {
+  fill: var(--ink-3);
+  transform: scaleX(clamp(0, calc(var(--row) * 1.6 - var(--i) * 0.12), 1));
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  transition: fill 0.3s;
+}
+
+.spark__bar--v {
+  transform: scaleY(clamp(0, calc(var(--row) * 1.6 - var(--i) * 0.12), 1));
+  transform-origin: center bottom;
+}
+
+.spark__bar--hot {
+  fill: var(--ink);
+}
+
+.workhead__row[data-on] .spark__bar--hot {
+  fill: var(--accent);
+}
+
+.spark__base {
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+
+.spark__th {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.spark__line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--row));
+  transition: stroke 0.3s;
+}
+
+.workhead__row[data-on] .spark__line {
+  stroke: var(--accent);
 }
 
 /* Home page: NephroRx and Flowsheet --------------------------------------------------------------- */
@@ -107,6 +255,12 @@
   max-width: 22em;
 }
 
+.project__role {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
 .project__line {
   margin-top: 18px;
   color: var(--ink-2);
@@ -118,8 +272,6 @@
   margin-top: 18px;
 }
 
-/* NephroRx: name and line across the top, the figure full width below. */
-
 .project__top {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -128,9 +280,10 @@
   margin: clamp(32px, 6vh, 64px) 0 clamp(40px, 6vh, 72px);
 }
 
-/* NephroRx: the measured result as a before/after ledger, between the intro and the figure. */
+/* NephroRx: the measured result as a before/after ledger. */
 
 .ledger {
+  --lg: 1;
   width: 100%;
   border-collapse: collapse;
   border-top: 1px solid var(--rule-2);
@@ -146,7 +299,7 @@
 }
 
 .ledger tbody th {
-  width: 40%;
+  width: 30%;
   padding: 14px 24px 12px 0;
   font-size: 15px;
   font-weight: 400;
@@ -157,8 +310,8 @@
 }
 
 .ledger td {
-  width: 30%;
-  padding: 10px 0 12px;
+  width: 20%;
+  padding: 10px 16px 12px 0;
   font-family: var(--serif);
   font-size: clamp(28px, 3vw, 46px);
   font-variant-numeric: lining-nums;
@@ -172,13 +325,63 @@
   color: var(--ink-3);
 }
 
-/* The accent marks the numbers that changed. */
-.ledger tr[data-changed] td:last-child {
+.ledger tr[data-changed] td:nth-of-type(2) {
   color: var(--accent-ink);
 }
 
+.ledger td.ledger__chg {
+  width: 30%;
+  padding-right: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
+.ledger__chg .num {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-2);
+}
+
+.ledger tr[data-changed] .ledger__chg .num {
+  color: var(--accent-ink);
+}
+
+.drop {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  overflow: visible;
+}
+
+.drop__axis,
+.drop__tick {
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+
+.drop__line {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--lg));
+}
+
+.drop__a {
+  fill: var(--paper);
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+
+.drop__b {
+  fill: var(--accent);
+  opacity: clamp(0, calc((var(--lg) - 0.85) * 7), 1);
+}
+
 .stats__note {
-  margin: 12px 0 clamp(40px, 6vh, 72px);
+  margin: 12px 0 clamp(48px, 8vh, 96px);
   font-size: 13.5px;
   color: var(--ink-3);
   max-width: 46em;
@@ -189,7 +392,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 24px;
-  margin-top: 18px;
+  margin-top: 22px;
 }
 
 .project__links .more {
@@ -201,13 +404,12 @@
   color: var(--ink-2);
 }
 
-
 /* Flowsheet: name and line on the left, the live demo on the right. */
 
 .project__split {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 40px clamp(32px, 5vw, 96px);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(32px, 5vw, 88px);
   align-items: start;
   margin-top: clamp(32px, 6vh, 64px);
 }
@@ -216,29 +418,88 @@
   margin-top: 26px;
 }
 
-.project__demo {
-  padding-top: 8px;
+.project__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 26px;
+  border-top: 1px solid var(--rule-2);
+  max-width: 24em;
 }
 
-/* Fig. 6, kidney ---------------------------------------------------------------------------------- */
+.project__facts > div {
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.project__facts dt {
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.project__facts dd {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+@media (min-width: 1001px) {
+  .project--flow .project__text {
+    position: sticky;
+    top: calc(var(--nav-h) + 40px);
+  }
+}
+
+/* Fig. 6, kidney ----------------------------------------------------------------------------------
+   A tall track with a sticky stage inside it. Scrolling the track sweeps through the pipeline. */
+
+.kidney__track {
+  position: relative;
+  height: 300svh;
+}
+
+.kidney__pin {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100svh - var(--nav-h));
+  display: flex;
+  align-items: center;
+  padding: clamp(8px, 2vh, 24px) 0;
+}
+
+.kidney[data-static] .kidney__track {
+  height: auto;
+}
+
+.kidney[data-static] .kidney__pin {
+  position: relative;
+  top: 0;
+  height: auto;
+}
 
 .kidney__grid {
+  width: 100%;
+  height: 100%;
+  max-height: 760px;
   display: grid;
   grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  gap: 32px clamp(24px, 4vw, 64px);
-  align-items: center;
+  gap: 0 clamp(24px, 4vw, 64px);
   border-top: 1px solid var(--rule-2);
   border-bottom: 1px solid var(--rule);
   background: var(--paper-2);
 }
 
+.kidney[data-static] .kidney__grid {
+  height: clamp(480px, 70vh, 680px);
+}
+
 .kidney__stage {
   position: relative;
+  min-height: 0;
 }
 
 .kidney__canvas {
   width: 100%;
-  height: clamp(360px, 62vh, 620px);
+  height: 100%;
   cursor: grab;
   touch-action: pan-y;
 }
@@ -247,44 +508,40 @@
   cursor: grabbing;
 }
 
-/* While the outlines load: the two kidneys' footprint, dashed, pulsing gently. */
-.kidney__sk {
+.kidney__loading {
   position: absolute;
-  inset: 12% 18%;
-  width: 64%;
-  height: 76%;
-  fill: none;
-  stroke: var(--ink-3);
-  stroke-width: 1;
-  stroke-dasharray: 4 4;
-  animation: kidney-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes kidney-pulse {
-  50% {
-    opacity: 0.4;
-  }
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 12px;
+  color: var(--ink-3);
 }
 
 .kidney__hint {
   position: absolute;
-  left: 18px;
-  bottom: 14px;
+  left: 104px;
+  bottom: 12px;
   font-size: 12.5px;
   color: var(--ink-3);
 }
 
-.kidney__stages {
+.kidney__side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
   padding: 24px clamp(18px, 2vw, 32px) 24px 0;
+  min-height: 0;
 }
 
 .kidney__stages li {
   position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 12px;
-  padding: 14px 0 16px;
+  padding: 12px 0 14px;
   border-bottom: 1px solid var(--rule);
+}
+
+.kidney__stages li:first-child {
+  border-top: 1px solid var(--rule-2);
 }
 
 .kidney__stages li::after {
@@ -304,15 +561,17 @@
   transform: scaleX(1);
 }
 
-.kidney__stages li:first-child {
-  border-top: 1px solid var(--rule-2);
+.kidney__step {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
 }
-
 
 .kidney__stages .num {
   font-size: 12px;
   color: var(--ink-3);
-  padding-top: 3px;
 }
 
 .kidney__stages li[data-active] .num {
@@ -321,7 +580,7 @@
 
 .kidney__t {
   font-weight: 500;
-  color: var(--ink-2);
+  color: var(--ink-3);
   transition: color 0.3s;
 }
 
@@ -330,71 +589,304 @@
 }
 
 .kidney__stages p {
-  grid-column: 2;
-  margin-top: 2px;
-  font-size: 14.5px;
+  margin: 2px 0 0 2rem;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-3);
+  transition: color 0.3s;
+}
+
+.kidney__stages li[data-now] p {
+  color: var(--ink-2);
+}
+
+.kidney__now {
+  display: none;
+}
+
+.kidney__read {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  margin: 0;
+}
+
+.kidney__read > div {
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.kidney__read dt {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+
+.kidney__read dd {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.kidney__vol {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.kidney__volnum {
+  font-size: clamp(44px, 4.6vw, 72px);
+  font-weight: 380;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-3);
+  transition: color 0.4s;
+}
+
+.kidney__vol[data-done] .kidney__volnum {
+  color: var(--accent-ink);
+}
+
+.kidney__volunit {
+  font-size: 13px;
   color: var(--ink-2);
 }
 
 /* Fig. 7, page-turn trigger ------------------------------------------------------------------------- */
 
-/* The plot takes the full width, so ten seconds of signal have room; the pages and controls sit below. */
 .trig__grid {
   display: grid;
-  gap: 20px;
+  gap: 18px;
   padding: 20px;
   background: var(--paper-2);
   border-top: 1px solid var(--rule-2);
 }
 
-.trig__canvas {
-  width: 100%;
-  height: clamp(280px, 40vh, 360px);
-  cursor: ns-resize;
-}
-
-.trig__side {
+.trig__top {
   display: grid;
-  grid-template-columns: 172px minmax(0, 1fr);
-  gap: 18px 28px;
-  align-items: start;
-  padding-top: 18px;
-  border-top: 1px solid var(--rule);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 20px 28px;
+  align-items: end;
 }
 
-.trig__controls {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  max-width: 340px;
+/* The dial. */
+
+.dial {
+  width: 100%;
+  height: auto;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.trig__pages {
+.dial__zone {
+  fill: var(--ink);
+  opacity: 0.05;
+  transition:
+    fill 0.25s,
+    opacity 0.25s;
+}
+
+.dial__zone[data-on] {
+  fill: var(--accent);
+  opacity: 0.16;
+}
+
+.dial__track {
+  fill: none;
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+
+.dial__tick {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.dial__tick--l {
+  opacity: 1;
+}
+
+.dial__th {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.7;
+}
+
+.dial__lab {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--ink-2);
+}
+
+.dial__raw {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.dial__mean {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.dial__ring-bg {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 3;
+}
+
+.dial__ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.dial__head circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.dial__head path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.dial__read {
+  font-family: var(--mono);
+  font-size: 12px;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+/* Music stands: a page that really turns. */
+
+.trig__stands {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  gap: 16px;
 }
 
-.page__sheet {
+.stand__sheet {
   position: relative;
   aspect-ratio: 60 / 78;
-  background: var(--paper);
-  border: 1px solid var(--rule-2);
-  transform-origin: left center;
+  perspective: 700px;
 }
 
-.page__sheet svg {
+.stand__page,
+.stand__leaf {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  border: 1px solid var(--rule-2);
+}
+
+.stand--accent .stand__page,
+.stand--accent .stand__leaf {
+  border-color: var(--accent);
+}
+
+.stand__leaf {
+  transform-origin: left center;
+  backface-visibility: hidden;
+}
+
+/* A shade that passes over the page as it lifts, so the turn reads as a curve. */
+.stand__leaf::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stand__leaf--out {
+  animation: leaf-out 0.62s var(--ease-in-out) forwards;
+}
+
+.stand__leaf--out::after {
+  animation: leaf-shade 0.62s var(--ease-in-out) forwards;
+}
+
+.stand__leaf--in {
+  animation: leaf-in 0.62s var(--ease-in-out) both;
+}
+
+.stand__leaf--in::after {
+  animation: leaf-shade 0.62s var(--ease-in-out) reverse both;
+}
+
+@keyframes leaf-out {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-165deg);
+    visibility: hidden;
+  }
+}
+
+@keyframes leaf-in {
+  from {
+    transform: rotateY(-165deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes leaf-shade {
+  0% {
+    opacity: 0;
+  }
+  60% {
+    opacity: 0.16;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+.score {
   width: 100%;
   height: 100%;
 }
 
-.page__sheet line {
+.score line {
   stroke: var(--ink);
-  stroke-width: 0.5;
-  opacity: 0.55;
+  stroke-width: 0.3;
+  opacity: 0.6;
 }
 
-.page__n {
+.score .score__bar {
+  stroke-width: 0.35;
+}
+
+.score .score__stem {
+  stroke-width: 0.35;
+  opacity: 0.8;
+}
+
+.score .score__title {
+  stroke-width: 1.2;
+  opacity: 0.7;
+}
+
+.score ellipse {
+  fill: var(--ink);
+  opacity: 0.85;
+}
+
+.stand__n {
   position: absolute;
   right: 6px;
   bottom: 4px;
@@ -402,45 +894,58 @@
   color: var(--ink-2);
 }
 
-.page--accent .page__sheet {
-  border-color: var(--accent);
-}
-
-.page__sheet[data-flip] {
-  animation: page-turn 0.5s var(--ease-out);
-}
-
-@keyframes page-turn {
-  0% {
-    transform: perspective(400px) rotateY(-88deg);
-    opacity: 0.2;
-  }
-  100% {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-.page__label {
+.stand__label {
   margin-top: 10px;
-  font-size: 12.5px;
+  font-size: 13px;
+  font-weight: 500;
   line-height: 1.3;
+  color: var(--ink);
+}
+
+.stand--accent .stand__label {
+  color: var(--accent-ink);
+}
+
+.stand__count {
+  font-size: 12.5px;
   color: var(--ink-2);
 }
 
-.page__count {
-  font-size: 13px;
+.stand__sep {
+  padding: 0 0.5em;
+  color: var(--ink-3);
 }
 
-.page--accent .page__count {
-  color: var(--accent-ink);
+/* Plot and controls. */
+
+.trig__plot {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.trig__canvas {
+  width: 100%;
+  height: clamp(250px, 34vh, 320px);
+  cursor: ns-resize;
+}
+
+.trig__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
 }
 
 .trig__slider {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(120px, 1fr) auto;
   align-items: center;
   gap: 10px;
+  flex: 1 1 260px;
+  max-width: 380px;
   font-size: 13px;
   color: var(--ink-2);
 }
@@ -450,7 +955,7 @@
   text-align: right;
 }
 
-input[type='range'] {
+.trig input[type='range'] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -459,17 +964,17 @@ input[type='range'] {
   cursor: pointer;
 }
 
-input[type='range']::-webkit-slider-runnable-track {
+.trig input[type='range']::-webkit-slider-runnable-track {
   height: 1px;
   background: var(--ink-3);
 }
 
-input[type='range']::-moz-range-track {
+.trig input[type='range']::-moz-range-track {
   height: 1px;
   background: var(--ink-3);
 }
 
-input[type='range']::-webkit-slider-thumb {
+.trig input[type='range']::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 12px;
   height: 18px;
@@ -479,7 +984,7 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 0;
 }
 
-input[type='range']::-moz-range-thumb {
+.trig input[type='range']::-moz-range-thumb {
   width: 12px;
   height: 18px;
   background: var(--ink);
@@ -493,15 +998,16 @@ input[type='range']::-moz-range-thumb {
   gap: 8px;
 }
 
-@media (max-width: 640px) {
-  .ledger tbody th {
-    width: 34%;
-    font-size: 14px;
-    padding-right: 12px;
+/* Responsive ------------------------------------------------------------------------------------- */
+
+@media (max-width: 1100px) {
+  .workhead__row {
+    grid-template-columns: 3rem minmax(0, 1fr) 112px 7.6rem 3rem;
   }
 
-  .ledger td {
-    width: 33%;
+  .workhead__kind {
+    grid-column: 2;
+    grid-row: 2;
   }
 }
 
@@ -511,62 +1017,193 @@ input[type='range']::-moz-range-thumb {
     grid-template-columns: 1fr;
   }
 
+  .kidney__track {
+    height: 280svh;
+  }
+
   .kidney__grid {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    max-height: none;
   }
 
+  .kidney[data-static] .kidney__grid {
+    height: auto;
+  }
+
+  .kidney[data-static] .kidney__stage {
+    height: 420px;
+  }
+
+  .kidney__side {
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+
+  /* On narrow screens the stage titles sit in a row and only the current one is described. */
   .kidney__stages {
-    padding: 0 18px 20px;
-  }
-}
-
-@media (max-width: 640px) {
-  .trig__grid {
-    padding: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0 8px;
   }
 
-  .trig__side {
+  .kidney__stages li,
+  .kidney__stages li:first-child {
+    padding: 8px 0 8px;
+    border-top: 1px solid var(--rule-2);
+  }
+
+  .kidney__step {
     grid-template-columns: 1fr;
   }
 
-  .trig__pages {
-    grid-template-columns: 1fr 1fr;
-    max-width: 220px;
+  .kidney__stages p {
+    display: none;
   }
 
-  .kidney__canvas {
-    height: 340px;
+  .kidney__t {
+    font-size: 13.5px;
+  }
+
+  .kidney__now {
+    display: block;
+    min-height: 3em;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .kidney[data-static] .kidney__now {
+    display: none;
+  }
+
+  .kidney[data-static] .kidney__stages {
+    grid-template-columns: 1fr;
+  }
+
+  .kidney[data-static] .kidney__stages p {
+    display: block;
+    margin-left: 0;
+  }
+
+  .kidney__read {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .kidney__volnum {
+    font-size: 40px;
   }
 }
 
 @media (max-width: 700px) {
   .workhead__row {
-    grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+    grid-template-columns: 2.4rem minmax(0, 1fr) auto;
+    padding: 18px 0 20px;
   }
 
   .workhead__kind {
     grid-column: 2;
     grid-row: 2;
-    font-size: 14px;
+    font-size: 13.5px;
+  }
+
+  .workhead__metric {
+    grid-column: 3;
+    grid-row: 2;
+    font-size: 12px;
   }
 
   .workhead__year {
     grid-column: 3;
     grid-row: 1;
   }
+
+  .workhead__spark {
+    display: none;
+  }
+
+  .ruler__track {
+    margin-left: 2.4rem;
+  }
+
+  .ruler__n {
+    display: none;
+  }
+
+  .trig__top {
+    grid-template-columns: 1fr;
+  }
+
+  .trig__stands {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ledger thead th:not(.ledger__chg) {
+    font-size: 12.5px;
+  }
+
+  .ledger tbody th {
+    width: 34%;
+    font-size: 13.5px;
+    padding-right: 10px;
+  }
+
+  .ledger td {
+    width: 22%;
+    padding-right: 8px;
+    font-size: 24px;
+  }
+
+  .ledger td.ledger__chg {
+    width: 22%;
+    font-size: 11.5px;
+  }
+
+  .ledger .drop {
+    display: none;
+  }
+
+  .trig__grid {
+    padding: 14px;
+  }
+
+  .kidney__read {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kidney__read > div:nth-child(2) {
+    display: none;
+  }
+
+  .kidney__read > div:nth-child(3) {
+    display: none;
+  }
+
+  .kidney__hint {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page__sheet[data-flip],
-  .kidney__sk {
+  .stand__leaf--out,
+  .stand__leaf--in,
+  .stand__leaf::after {
     animation: none;
   }
 
-  .workhead__name {
+  .stand__leaf--out {
+    visibility: hidden;
+  }
+
+  .workhead__name,
+  .workhead__row::after,
+  .kidney__stages li::after {
     transition: none;
   }
 
-  .workhead__row:hover .workhead__name {
+  .workhead__row[data-on] .workhead__name {
     transform: none;
   }
 }

@@ -1,16 +1,16 @@
-import { useRef, useState } from 'react';
-import { engine } from '../../content.js';
-import { useFrame, useInView, useReducedMotion } from '../../lib/hooks.js';
-import { clamp } from '../../lib/math.js';
+import { useRef } from 'react';
+import { engine, engineDetail } from '../../content.js';
+import { clamp, span } from '../../lib/math.js';
+import { useProgress } from '../EngineScene.jsx';
 
-// Schematic: eight identical requests arriving together. Only the two finish times are measured
-// (6.8 s through a serial queue, 2.9 s with continuous batching); the caption says so.
+// Schematic: eight identical requests arriving together. Only the finish times and the combined
+// throughputs are measured (last request done at 6.8 s through a serial queue, 2.9 s with
+// continuous batching); the caption says so. Scroll drives the clock.
 const N = engine.concurrent;
 const SERIAL = engine.lastDoneSerial;
 const BATCH = engine.lastDoneBatched;
 const TMAX = 7.2;
 const EACH = SERIAL / N;
-const PLAY_MS = 3600;
 
 const VW = 640;
 const X0 = 132;
@@ -22,7 +22,7 @@ const GA = 40;
 const GB = 178;
 const AXIS = 296;
 
-export default function ServingFigure() {
+export default function ServingFigure({ chan }) {
   const wrap = useRef(null);
   const serial = useRef([]);
   const batched = useRef([]);
@@ -30,48 +30,38 @@ export default function ServingFigure() {
   const headLabel = useRef(null);
   const endA = useRef(null);
   const endB = useRef(null);
-  const [run, setRun] = useState(0);
-  const seen = useInView(wrap, { once: true, rootMargin: '0px 0px -20% 0px' });
-  const visible = useInView(wrap);
-  const reduced = useReducedMotion();
-  // Playback clock in ms; it only advances while the figure is on screen.
-  const clock = useRef(0);
-  const done = useRef(false);
+  const doneA = useRef(null);
+  const doneB = useRef(null);
 
-  const paint = (t) => {
-    for (let i = 0; i < N; i++) {
-      const s = i * EACH;
-      serial.current[i].setAttribute('width', Math.max(0, X(clamp(t - s, 0, EACH)) - X0).toFixed(2));
-      batched.current[i].setAttribute('width', Math.max(0, X(clamp(t, 0, BATCH)) - X0).toFixed(2));
-    }
-    head.current.setAttribute('transform', `translate(${X(Math.min(t, TMAX)).toFixed(2)} 0)`);
-    headLabel.current.textContent = `${Math.min(t, TMAX).toFixed(1)} s`;
-    const late = t > TMAX * 0.82;
-    headLabel.current.setAttribute('x', late ? '-5' : '5');
-    headLabel.current.setAttribute('text-anchor', late ? 'end' : 'start');
-    head.current.style.opacity = t >= TMAX ? 0 : 1;
-    endA.current.style.opacity = t >= SERIAL ? 1 : 0;
-    endB.current.style.opacity = t >= BATCH ? 1 : 0;
-  };
-
-  // `run` restarts playback: useFrame restarts whenever its first argument changes.
-  useFrame(seen && visible ? run + 1 : 0, (now, dt) => {
-    if (done.current) return false;
-    clock.current += dt;
-    const t = reduced ? TMAX : (clock.current / PLAY_MS) * TMAX;
-    paint(t);
-    if (t >= TMAX) {
-      done.current = true;
-      return false;
-    }
-    return true;
-  });
-
-  const replay = () => {
-    clock.current = 0;
-    done.current = false;
-    setRun((r) => r + 1);
-  };
+  useProgress(
+    chan,
+    wrap,
+    (p) => {
+      const t = span(p, 0.04, 0.9) * TMAX;
+      let nA = 0;
+      for (let i = 0; i < N; i++) {
+        const s = i * EACH;
+        const ws = X(clamp(t - s, 0, EACH)) - X0;
+        serial.current[i].setAttribute('width', Math.max(0, ws).toFixed(2));
+        serial.current[i].toggleAttribute('data-done', t >= s + EACH);
+        if (t >= s + EACH - 1e-6) nA++;
+        batched.current[i].setAttribute('width', Math.max(0, X(clamp(t, 0, BATCH)) - X0).toFixed(2));
+        batched.current[i].toggleAttribute('data-done', t >= BATCH);
+      }
+      const nB = t >= BATCH ? N : 0;
+      head.current.setAttribute('transform', `translate(${X(Math.min(t, TMAX)).toFixed(2)} 0)`);
+      headLabel.current.textContent = `${t.toFixed(1)} s`;
+      const late = t > TMAX * 0.82;
+      headLabel.current.setAttribute('x', late ? '-5' : '5');
+      headLabel.current.setAttribute('text-anchor', late ? 'end' : 'start');
+      head.current.style.opacity = t > 0 && t < TMAX ? 1 : 0;
+      endA.current.style.opacity = t >= SERIAL ? 1 : 0;
+      endB.current.style.opacity = t >= BATCH ? 1 : 0;
+      doneA.current.textContent = `${nA}/${N} done`;
+      doneB.current.textContent = `${nB}/${N} done`;
+    },
+    3600,
+  );
 
   return (
     <figure className="fig serving" ref={wrap}>
@@ -84,8 +74,14 @@ export default function ServingFigure() {
         <text className="sv-title" x="0" y={GA - 18}>
           Serial queue
         </text>
+        <text className="sv-done" x="0" y={GA - 4} ref={doneA}>
+          0/{N} done
+        </text>
         <text className="sv-title" x="0" y={GB - 18}>
           Continuous batching
+        </text>
+        <text className="sv-done sv-done--b" x="0" y={GB - 4} ref={doneB}>
+          0/{N} done
         </text>
 
         {Array.from({ length: N }, (_, i) => {
@@ -158,24 +154,34 @@ export default function ServingFigure() {
           </text>
         </g>
 
-        <g ref={head} className="sv-head" transform={`translate(${X0} 0)`}>
+        <g ref={head} className="sv-head" transform={`translate(${X0} 0)`} style={{ opacity: 0 }}>
           <line x1="0" x2="0" y1={GA - 30} y2={AXIS - 4} />
           <text ref={headLabel} x="5" y={GA - 30}>
             0.0 s
           </text>
         </g>
       </svg>
-      <div className="serving__foot">
-        <button type="button" className="btn btn--line btn--sm" onClick={replay}>
-          Replay
-        </button>
-        <figcaption className="figcap">
-          <b>Fig. 5</b> A schematic of the load test: eight requests sent at once, drawn with equal
-          lengths for simplicity. Only the two finish times are measured: the last request done at{' '}
-          {BATCH} s with continuous batching, against {SERIAL} s through a serial queue. Shown at 2×
-          speed.
-        </figcaption>
-      </div>
+
+      <dl className="sv-out">
+        <div>
+          <dt>Serial queue, 8 requests</dt>
+          <dd className="num">
+            {engineDetail.serialAt8} <span>tok/s</span>
+          </dd>
+        </div>
+        <div className="is-mine">
+          <dt>Continuous batching, 8 requests</dt>
+          <dd className="num">
+            {engine.batchedTokPerSec} <span>tok/s</span>
+          </dd>
+        </div>
+      </dl>
+
+      <figcaption className="figcap">
+        <b>Fig. 5</b> A schematic of the load test: eight requests sent at once, drawn with equal
+        lengths. The finish times and the combined throughputs are measured; the bars between them
+        are not.
+      </figcaption>
     </figure>
   );
 }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useCanvas, useFrame, useReducedMotion } from '../../lib/hooks.js';
 import { useScrollScene, scrollForProgress, viewportHeight } from '../../lib/scroll.js';
-import { lerp, span, easeInOutCubic } from '../../lib/math.js';
-import { buildModel, KIND, T_BEFORE, T_AFTER } from './profilerModel.js';
+import { lerp, span, easeInOutCubic, fmt } from '../../lib/math.js';
+import { engine } from '../../content.js';
+import { buildModel, KIND, T_BEFORE, T_AFTER, BUSY_BEFORE_PCT, BUSY_AFTER_PCT } from './profilerModel.js';
 import { rgba, palette, MONO } from './color.js';
 
 const WINDOW_MS = 20; // main timeline window
@@ -49,12 +50,30 @@ const STEPS = [
   },
 ];
 
-// What each state reports. Fusion on its own was never benchmarked, so its speed is not shown.
-const READOUT = [
-  { k: '≈1,100', l: '≈1,100', t: '53', tNote: false },
-  { k: '393', l: '393', t: 'not measured alone', tNote: true },
-  { k: '393', l: '1', t: '285', tNote: false },
-];
+// What each state reports, as a function of the two transitions. The end states are measured.
+// Fusion on its own was never benchmarked, so its speed is not shown; the GPU-busy figure only
+// moves once the graph replaces the launches.
+function readout(a, eb) {
+  const kernels = Math.round(lerp(engine.kernelsBefore, engine.kernelsAfter, a));
+  const launches = eb > 0 ? Math.max(1, Math.round(Math.exp(lerp(Math.log(engine.kernelsAfter), 0, eb)))) : kernels;
+  const approx = kernels === engine.kernelsBefore ? '\u2248' : '';
+  let tok;
+  let note = false;
+  if (eb > 0) tok = String(Math.round(lerp(engine.tokPerSecBefore, engine.tokPerSec, eb)));
+  else if (a > 0.02) {
+    tok = 'not measured alone';
+    note = true;
+  } else tok = String(engine.tokPerSecBefore);
+  const busy = Math.round(lerp(BUSY_BEFORE_PCT, BUSY_AFTER_PCT, eb));
+  return {
+    k: approx + fmt(kernels),
+    l: (launches === kernels ? approx : '') + fmt(launches),
+    t: tok,
+    note,
+    busy,
+  };
+}
+const READ0 = readout(0, 0);
 
 function stepFor(p) {
   if (p < FUSE[0]) return 0;
@@ -140,7 +159,7 @@ function lanes(ctx, m, st, o, c) {
       }
       if (eb > 0) {
         x0 = lerp(x0, m.gAfter[gi], eb);
-        d = lerp(d, m.gDur[gi], eb);
+        d = lerp(d, m.gDurAfter[gi], eb);
       }
       const ms = base + x0;
       if (ms + d < o.t0) continue;
@@ -279,6 +298,9 @@ export default function ProfilerFigure() {
   const outK = useRef(null);
   const outL = useRef(null);
   const outT = useRef(null);
+  const outB = useRef(null);
+  const meter = useRef(null);
+  const bar = useRef(null);
   const colors = useRef(null);
   const innerRef = useRef(null);
   const st = useRef({ a: 0, b: 0, p: 0 });
@@ -292,15 +314,24 @@ export default function ProfilerFigure() {
     colors.current = colors.current || palette();
     draw(s.ctx, s, model, st.current, colors.current, s.w < 560);
 
-    const step = stepFor(st.current.p);
+    const r = readout(st.current.a, easeInOutCubic(st.current.b));
     const L = last.current;
+    if (r.k !== L.k) outK.current.textContent = L.k = r.k;
+    if (r.l !== L.l) outL.current.textContent = L.l = r.l;
+    if (r.t !== L.t) {
+      outT.current.textContent = L.t = r.t;
+      outT.current.toggleAttribute('data-note', r.note);
+    }
+    if (r.busy !== L.busy) {
+      L.busy = r.busy;
+      outB.current.textContent = `${r.busy}%`;
+      meter.current.style.transform = `scaleX(${r.busy / 100})`;
+    }
+    if (bar.current) bar.current.style.transform = `scaleX(${st.current.p})`;
+
+    const step = stepFor(st.current.p);
     if (step !== L.step) {
       L.step = step;
-      const r = READOUT[step];
-      outK.current.textContent = r.k;
-      outL.current.textContent = r.l;
-      outT.current.textContent = r.t;
-      outT.current.toggleAttribute('data-note', r.tNote);
       stepsRef.current.querySelectorAll('[data-step]').forEach((el) => {
         const on = Number(el.dataset.step) === step;
         el.toggleAttribute('data-active', on);
@@ -388,6 +419,9 @@ export default function ProfilerFigure() {
             innerRef.current = el;
           }}
         >
+          <div className="scene__bar prof__bar" aria-hidden="true">
+            <i ref={bar} />
+          </div>
           <header className="prof__head">
             <p className="kicker chapter__kicker">
               <span className="num">03</span> Profiling
@@ -407,19 +441,28 @@ export default function ProfilerFigure() {
             <div>
               <dt>Kernels per token</dt>
               <dd className="num" ref={outK}>
-                {READOUT[0].k}
+                {READ0.k}
               </dd>
             </div>
             <div>
               <dt>Host launches per token</dt>
               <dd className="num" ref={outL}>
-                {READOUT[0].l}
+                {READ0.l}
               </dd>
             </div>
             <div>
               <dt>Decode speed, tok/s</dt>
               <dd className="num" ref={outT}>
-                {READOUT[0].t}
+                {READ0.t}
+              </dd>
+            </div>
+            <div className="prof__busy">
+              <dt>GPU busy</dt>
+              <dd className="num">
+                <span ref={outB}>{READ0.busy}%</span>
+                <span className="prof__meter" aria-hidden="true">
+                  <i ref={meter} style={{ transform: `scaleX(${READ0.busy / 100})` }} />
+                </span>
               </dd>
             </div>
           </dl>
@@ -429,7 +472,7 @@ export default function ProfilerFigure() {
               ref={canvas}
               className="prof__canvas"
               role="img"
-              aria-label="Timeline of one decoded token. Before: about 1,100 separately launched kernels with the GPU idle 80% of the time, 53 tokens per second. After fusing RMSNorm, RoPE and SiLU and replaying each token as one CUDA graph: 393 kernels from a single launch, 285 tokens per second."
+              aria-label="Timeline of one decoded token. Before: about 1,100 separately launched kernels with the GPU idle 80% of the time, 53 tokens per second. After fusing RMSNorm, RoPE and SiLU and replaying each token as one CUDA graph: 393 kernels from a single launch, the GPU idle 11% of the time, 285 tokens per second."
             />
             <div className="prof__foot">
               <div className="prof__controls" role="group" aria-label="Jump to a state">

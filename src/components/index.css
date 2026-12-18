@@ -72,3 +72,10 @@
     columns: 2 10rem;
   }
 }
+
+.skidx__count {
+  display: block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}

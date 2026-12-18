@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(32px, 6vh, 72px);
+  gap: clamp(28px, 4.6vh, 60px);
 }
 
 .hero__name[data-motion='on'] {
@@ -48,7 +48,7 @@
 }
 
 .hero__name {
-  font-size: clamp(64px, 17.5vw, 288px);
+  font-size: clamp(64px, min(15.5vw, 26svh), 256px);
   font-weight: 380;
   letter-spacing: -0.045em;
   line-height: 0.86;
@@ -101,6 +101,63 @@
   color: var(--ink-2);
 }
 
+/* The race: the README benchmark played back at real speed. */
+
+.hero-race {
+  border-top: 1px solid var(--ink);
+  padding-top: 12px;
+}
+
+.hero-race__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.hero-race__title {
+  font-size: 13.5px;
+  color: var(--ink-2);
+  letter-spacing: 0.005em;
+}
+
+.hero-race__title .num {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hero-race__replay {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: var(--rule-2);
+  transition: text-decoration-color 0.25s;
+}
+
+.hero-race__replay:hover {
+  text-decoration-color: currentColor;
+}
+
+.hero-race__canvas {
+  width: 100%;
+  height: clamp(176px, 25svh, 224px);
+  cursor: col-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-race__cap {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
 @media (max-width: 960px) {
   .hero__row {
     grid-template-columns: 1fr;
@@ -129,5 +186,9 @@
 
   .hero__meta .sep {
     padding: 0 0.45em;
+  }
+
+  .hero-race__canvas {
+    height: 250px;
   }
 }

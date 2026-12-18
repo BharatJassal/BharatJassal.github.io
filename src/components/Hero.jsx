@@ -4,6 +4,7 @@ import { useScrollScene } from '../lib/scroll.js';
 import { useReducedMotion } from '../lib/hooks.js';
 import { fx } from './Times.jsx';
 import BookButton, { hasBooking } from './Booking.jsx';
+import HeroRace from './HeroRace.jsx';
 import './hero.css';
 
 export default function Hero() {
@@ -64,6 +65,10 @@ export default function Hero() {
             </span>
           </span>
         </h1>
+
+        <div className="hero__fig-wrap" data-intro style={{ '--d': 3.2 }}>
+          <HeroRace />
+        </div>
 
         <div className="hero__row">
           <p className="hero__lede" data-intro style={{ '--d': 4 }}>

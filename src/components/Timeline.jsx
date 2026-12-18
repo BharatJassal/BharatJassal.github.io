@@ -116,7 +116,7 @@ export default function Timeline() {
         </div>
       </div>
       <figcaption className="figcap" id="tl-cap">
-        <b>Fig. 8</b> Everything on this page on one axis, {FIRST_YEAR} to {LAST_YEAR}. Each name jumps
+        <b>Fig. 1</b> Everything on this page on one axis, {FIRST_YEAR} to {LAST_YEAR}. Each name jumps
         to its write-up. The hatched part of the degree is still to come.
       </figcaption>
     </figure>

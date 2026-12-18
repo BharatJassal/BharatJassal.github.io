@@ -1,16 +1,32 @@
-import { engine, routes } from '../content.js';
+import { engine, engineDetail, routes } from '../content.js';
+import { fmt } from '../lib/math.js';
 import Counter from './Counter.jsx';
+import EngineScene from './EngineScene.jsx';
+import EngineRail from './EngineRail.jsx';
 import SpeedBars from './figures/SpeedBars.jsx';
 import GqaFigure from './figures/GqaFigure.jsx';
 import GemvFigure from './figures/GemvFigure.jsx';
+import KernelBars from './figures/KernelBars.jsx';
 import ProfilerFigure from './figures/ProfilerFigure.jsx';
 import ServingFigure from './figures/ServingFigure.jsx';
 import './engine.css';
 import './figures/figures.css';
 
-// The engine on the home page: the result first, then one figure for each step that got there.
-// Every step carries a title and a single line. The full write-up lives on the experience page.
-function Step({ id, n, label, title, wide, figure, children }) {
+// The engine on the home page: the result first, then one chapter for each step that got there.
+// Most chapters pin under the nav while the reader scrolls, and the scroll drives the figure.
+// The full write-up lives on the experience page.
+
+const CHAPTERS = [
+  { id: 'speed', n: '00', label: 'Speed' },
+  { id: 'correctness', n: '01', label: 'Correctness' },
+  { id: 'quantization', n: '02', label: 'Quantization' },
+  { id: 'profiling', n: '03', label: 'Profiling' },
+  { id: 'serving', n: '04', label: 'Serving' },
+];
+
+const pplDelta = ((engineDetail.pplInt8 / engineDetail.pplFp32 - 1) * 100).toFixed(2);
+
+function Step({ id, n, label, title, wide, figure, extra, children }) {
   return (
     <article
       className={wide ? 'chapter chapter--wide wrap' : 'chapter wrap'}
@@ -25,6 +41,7 @@ function Step({ id, n, label, title, wide, figure, children }) {
           {title}
         </h3>
         <p className="chapter__line">{children}</p>
+        {extra}
       </div>
       <div className="chapter__fig">{figure}</div>
     </article>
@@ -36,6 +53,8 @@ export default function Engine() {
 
   return (
     <section id="engine" className="engine" aria-labelledby="engine-title">
+      <EngineRail chapters={CHAPTERS} />
+
       <div className="wrap engine__open">
         <p className="kicker engine__kicker">
           <span className="num">01</span> Case study
@@ -64,19 +83,47 @@ export default function Engine() {
             <p className="lede engine__lede">
               Model code in PyTorch, the hot paths in CUDA, served over HTTP with FastAPI.
             </p>
+            <dl className="engine__facts">
+              <div>
+                <dt>Faster than llama.cpp Q8_0</dt>
+                <dd className="num">{engine.vsLlamaCpp}×</dd>
+              </div>
+              <div>
+                <dt>Faster than Hugging Face</dt>
+                <dd className="num">{engine.vsHuggingFace}×</dd>
+              </div>
+              <div>
+                <dt>Smaller weights, INT8</dt>
+                <dd className="num">{engine.sizeReduction}×</dd>
+              </div>
+            </dl>
             <a className="link more engine__more" href={caseStudy}>
               Read the case study
             </a>
           </div>
         </div>
-
-        <SpeedBars />
       </div>
 
-      <Step id="correctness" n="01" label="Correctness" title="Correct before fast." figure={<GqaFigure />}>
-        Qwen2.5-0.5B, built from its published configuration. Its logits match Hugging Face to
-        within {engine.logitTolerance}.
-      </Step>
+      <EngineScene
+        id="speed"
+        n="00"
+        label="Decode speed"
+        title="One second on one GPU."
+        line="Each mark is one generated token. The clock runs as you scroll."
+        layout="stack"
+        len={2.1}
+        figure={(chan) => <SpeedBars chan={chan} />}
+      />
+
+      <EngineScene
+        id="correctness"
+        n="01"
+        label="Correctness"
+        title="Correct before fast."
+        line={`Qwen2.5-0.5B, built from its published configuration. Its logits match Hugging Face to within ${engine.logitTolerance}.`}
+        len={2}
+        figure={(chan) => <GqaFigure chan={chan} />}
+      />
 
       <Step
         id="quantization"
@@ -84,7 +131,34 @@ export default function Engine() {
         n="02"
         label="Quantization"
         title="My first INT8 version was slower than FP32."
-        figure={<GemvFigure />}
+        extra={
+          <dl className="qstats">
+            <div>
+              <dt>Weights</dt>
+              <dd className="num">
+                {fmt(engineDetail.modelMbFp32)} <span className="qstats__to">to</span>{' '}
+                {fmt(engineDetail.modelMbInt8)} MB
+              </dd>
+            </div>
+            <div>
+              <dt>Perplexity</dt>
+              <dd className="num">
+                {engineDetail.pplFp32.toFixed(2)} <span className="qstats__to">to</span>{' '}
+                {engineDetail.pplInt8.toFixed(2)}, +{pplDelta}%
+              </dd>
+            </div>
+            <div>
+              <dt>Best case vs cuBLAS FP32</dt>
+              <dd className="num">{engine.gemvVsCublas}× faster</dd>
+            </div>
+          </dl>
+        }
+        figure={
+          <>
+            <GemvFigure />
+            <KernelBars />
+          </>
+        }
       >
         PyTorch dequantized the weights back to floating point first. A CUDA kernel that reads INT8
         directly runs up to {engine.gemvVsCublas}× faster than cuBLAS FP32.
@@ -92,10 +166,15 @@ export default function Engine() {
 
       <ProfilerFigure />
 
-      <Step id="serving" n="04" label="Serving" title="Eight requests at once." figure={<ServingFigure />}>
-        Continuous batching admits new requests between decode steps. Eight sent together all finish
-        in {engine.lastDoneBatched} s, against {engine.lastDoneSerial} s through a serial queue.
-      </Step>
+      <EngineScene
+        id="serving"
+        n="04"
+        label="Serving"
+        title="Eight requests at once."
+        line={`Continuous batching admits new requests between decode steps. Eight sent together all finish in ${engine.lastDoneBatched} s, against ${engine.lastDoneSerial} s through a serial queue.`}
+        len={2.2}
+        figure={(chan) => <ServingFigure chan={chan} />}
+      />
 
       <div className="wrap engine__end">
         <p>Everything above runs on one consumer GPU from 2017.</p>

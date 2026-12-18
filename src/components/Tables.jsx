@@ -3,9 +3,18 @@ import { useInView } from '../lib/hooks.js';
 import { fmt } from '../lib/math.js';
 
 // Tables for the write-ups. Numbers are set in mono; the row that is mine is in the accent.
+// `n` numbers a table as a figure, in the same sequence as the other figures on the page.
+
+function Cap({ n, children }) {
+  return (
+    <figcaption className="figcap">
+      {n ? <b>Fig. {n}</b> : null} {children}
+    </figcaption>
+  );
+}
 
 // One value per row, with a bar for its size. `mark`: true for my result, 'ref' for a reference.
-export function BarTable({ label, unit, rows, digits = 1, lower = false, caption }) {
+export function BarTable({ n, label, unit, rows, digits = 1, lower = false, caption }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, rootMargin: '0px 0px -10% 0px' });
   const max = Math.max(...rows.map((r) => r[1]));
@@ -38,41 +47,47 @@ export function BarTable({ label, unit, rows, digits = 1, lower = false, caption
           ))}
         </tbody>
       </table>
-      {caption ? <figcaption className="figcap">{caption}</figcaption> : null}
+      {caption || n ? <Cap n={n}>{caption}</Cap> : null}
     </figure>
   );
 }
 
 // A plain grid of values. `head` is the column titles; the first cell of each row is its label.
 // `mark` is the index of the row to set in the accent.
-export function DataTable({ head, rows, mark, caption }) {
+export function DataTable({ n, head, rows, mark, caption }) {
   return (
     <figure className="dt">
-      <table>
-        {caption ? <caption className="sr-only">{caption}</caption> : null}
-        <thead>
-          <tr>
-            {head.map((h, i) => (
-              <th key={h} scope="col" className={i ? 'dt__n' : undefined}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={r[0]} data-mine={i === mark || undefined}>
-              <th scope="row">{r[0]}</th>
-              {r.slice(1).map((c, j) => (
-                <td key={j} className="dt__n num">
-                  {c}
-                </td>
+      <div className="dt__scroll">
+        <table>
+          {caption ? <caption className="sr-only">{caption}</caption> : null}
+          <thead>
+            <tr>
+              {head.map((h, i) => (
+                <th key={h || i} scope="col" className={i ? 'dt__n' : undefined}>
+                  {h}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      {caption ? <figcaption className="figcap">{caption}</figcaption> : null}
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r[0]} data-mine={i === mark || undefined}>
+                <th scope="row">{r[0]}</th>
+                {r.slice(1).map((c, j) => (
+                  <td key={j} className="dt__n num">
+                    {c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {caption ? (
+        <Cap n={n}>
+          <span aria-hidden="true">{caption}</span>
+        </Cap>
+      ) : null}
     </figure>
   );
 }

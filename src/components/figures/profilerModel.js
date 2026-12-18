@@ -10,6 +10,8 @@ export const T_BEFORE = 1000 / engine.tokPerSecBefore; // ms per token
 export const T_AFTER = 1000 / engine.tokPerSec;
 const BUSY_BEFORE = T_BEFORE * (1 - engine.idleBefore / 100);
 export const LAYERS = 24;
+export const BUSY_BEFORE_PCT = 100 - engine.idleBefore;
+export const BUSY_AFTER_PCT = 100 - engine.idleAfter;
 
 export const KIND = { SMALL: 0, GEMV: 1, HEAD: 2, NORM: 3, ROPE: 4, SILU: 5 };
 
@@ -118,21 +120,20 @@ export function buildModel() {
     t += kDur[i];
   }
 
-  // After: one graph replay per token, kernels back to back with a small fixed gap,
-  // fitted so the token takes exactly 1000/285 ms.
+  // After: one graph replay per token, kernels back to back. Durations and gaps are fitted so the
+  // token takes exactly 1000/285 ms with the GPU idle for the measured share of it.
   const work = gDur.reduce((a, b) => a + b, 0);
-  const gap = Math.max(0.0005, (T_AFTER - work) / nG);
+  const idleAfter = (T_AFTER * engine.idleAfter) / 100;
+  const gap = idleAfter / nG;
+  const fit = (T_AFTER - idleAfter) / work;
+  const gDurAfter = new Float32Array(nG);
   const gAfter = new Float32Array(nG);
   let ta = 0;
   for (let i = 0; i < nG; i++) {
     ta += gap;
     gAfter[i] = ta;
-    ta += gDur[i];
-  }
-  const fit = T_AFTER / ta;
-  for (let i = 0; i < nG; i++) {
-    gAfter[i] *= fit;
-    gDur[i] *= fit;
+    gDurAfter[i] = gDur[i] * fit;
+    ta += gDurAfter[i];
   }
 
   const gFirst = Int32Array.from(g.first);
@@ -147,6 +148,7 @@ export function buildModel() {
     gFirst,
     gFused: Uint8Array.from(g.fused),
     gDur,
+    gDurAfter,
     gAfter,
     layerKernel,
     layerGroup,

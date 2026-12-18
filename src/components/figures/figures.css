@@ -1,93 +1,123 @@
-/* Fig. 1, relative decode speed ---------------------------------------------------------------- */
+/* Fig. 1, one second of decoding ---------------------------------------------------------------- */
 
-.speed__head {
+.race__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 24px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--rule-dark-2);
-  color: var(--on-dark-2);
+  border-bottom: 1px solid var(--rule-2);
+  color: var(--ink-3);
 }
 
-.speed__row {
+.race__clock {
+  font-size: clamp(15px, 1.3vw, 19px);
+  color: var(--ink-3);
+}
+
+.race__clock b {
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.race__row {
   display: grid;
-  grid-template-columns: minmax(11rem, 2.2fr) minmax(0, 6fr) minmax(7.5rem, 1.1fr) minmax(6.5rem, 1fr);
-  gap: 24px;
+  grid-template-columns: minmax(10rem, 2fr) minmax(0, 7fr) 3.2rem minmax(6.5rem, 1fr) minmax(6.5rem, 1fr);
+  gap: clamp(14px, 1.6vw, 24px);
   align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule-dark);
+  padding: clamp(9px, 1.5vh, 14px) 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-.speed__name {
+.race__name {
   font-family: var(--serif);
-  font-size: 22px;
+  font-size: clamp(18px, 1.5vw, 22px);
   letter-spacing: -0.01em;
   line-height: 1.15;
 }
 
-.speed__note {
+.race__note {
   display: block;
   font-family: var(--sans);
   font-size: 13px;
   letter-spacing: 0;
-  color: var(--on-dark-3);
+  color: var(--ink-3);
 }
 
-.speed__track {
-  position: relative;
-  height: 12px;
-  background: rgba(232, 230, 223, 0.05);
+.race__track {
+  display: block;
+  height: clamp(18px, 2.6vh, 26px);
 }
 
-.speed__bar {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--w) * 100%);
-  background: var(--on-dark-3);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 1.6s var(--ease-out);
-  transition-delay: calc(var(--i) * 140ms);
+.race__canvas {
+  width: 100%;
+  height: 100%;
 }
 
-.speed[data-in] .speed__bar {
-  transform: scaleX(1);
-}
-
-.speed__row.is-mine .speed__bar {
-  background: var(--accent);
-}
-
-.speed__val {
-  font-size: 15px;
+.race__count {
+  font-size: clamp(18px, 1.6vw, 24px);
   text-align: right;
+  line-height: 1;
 }
 
-.speed__row.is-mine .speed__val {
-  color: var(--on-dark);
+.race__count b {
+  font-weight: 400;
 }
 
-.speed__ratio {
-  font-size: 13.5px;
-  color: var(--on-dark-3);
+.race__row.is-mine .race__count {
+  color: var(--accent-ink);
+}
+
+.race__rate {
+  font-size: 14px;
   text-align: right;
+  color: var(--ink-2);
+}
+
+.race__unit {
+  color: var(--ink-3);
+}
+
+.race__x {
+  font-size: 13px;
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.race__row.is-mine .race__rate,
+.race__row.is-mine .race__x {
+  color: var(--ink);
 }
 
 @media (max-width: 760px) {
-  .speed__row {
+  .race__row {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px 16px;
+    gap: 6px 14px;
   }
 
-  .speed__track {
+  .race__track {
     grid-column: 1 / -1;
     grid-row: 2;
   }
 
-  .speed__val {
+  .race__count {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .speed__ratio {
+  .race__rate,
+  .race__x {
     display: none;
+  }
+
+  .race__name {
+    font-size: 17px;
+  }
+
+  .race__note {
+    display: inline;
+    margin-left: 6px;
   }
 }
 
@@ -147,7 +177,7 @@
 }
 
 .gqa__q {
-  fill: rgba(232, 230, 223, 0.06);
+  fill: rgba(20, 20, 19, 0.04);
   stroke: var(--on-dark-2);
   stroke-width: 1;
 }
@@ -163,13 +193,105 @@
   stroke-dashoffset: 0;
 }
 
-html.js .gqa:not([data-in]) .gqa__line {
-  stroke-dashoffset: 1;
+.gqa__q {
+  transition:
+    fill 0.35s var(--ease-out),
+    stroke 0.35s var(--ease-out);
 }
 
-.gqa__line {
-  transition: stroke-dashoffset 1.1s var(--ease-out);
-  transition-delay: calc(var(--i) * 45ms + 150ms);
+.gqa__head[data-on] .gqa__q {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.gqa__head .gqa__idx {
+  transition: fill 0.35s var(--ease-out);
+}
+
+.gqa__head[data-on] .gqa__idx {
+  fill: var(--paper);
+}
+
+/* KV cache per token, with and without sharing. */
+.cache {
+  margin-top: clamp(18px, 3vh, 30px);
+  border-top: 1px solid var(--rule-2);
+}
+
+.cache__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.cache__ratio {
+  color: var(--accent-ink);
+  opacity: 0;
+}
+
+.cache__row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 2fr) minmax(0, 3fr) 4.6rem;
+  gap: 14px;
+  align-items: center;
+  padding: 7px 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+
+.cache__track {
+  position: relative;
+  height: 10px;
+  background: rgba(20, 20, 19, 0.055);
+}
+
+.cache__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--ink-3);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.cache__row.is-mine .cache__bar {
+  background: var(--accent);
+}
+
+.cache__row.is-mine .cache__name,
+.cache__row.is-mine .cache__num {
+  color: var(--ink);
+}
+
+.cache__num {
+  text-align: right;
+}
+
+.cache__logit {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  opacity: 0;
+}
+
+.cache__logit .num {
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .cache__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+
+  .cache__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 @media (max-width: 480px) {
@@ -291,6 +413,7 @@ html.js .gqa:not([data-in]) .gqa__line {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   grid-template-areas:
+    'bar bar'
     'head out'
     'copy out'
     'fig fig';
@@ -301,6 +424,35 @@ html.js .gqa:not([data-in]) .gqa__line {
 
 .prof__head {
   grid-area: head;
+}
+
+.prof__bar {
+  grid-area: bar;
+}
+
+.prof[data-flow] .prof__bar i {
+  display: none;
+}
+
+.prof__busy dd {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.prof__meter {
+  position: relative;
+  display: inline-block;
+  width: clamp(56px, 6vw, 96px);
+  height: 8px;
+  background: rgba(20, 20, 19, 0.08);
+}
+
+.prof__meter i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left center;
 }
 
 .prof__head .h3 {
@@ -355,8 +507,8 @@ html.js .gqa:not([data-in]) .gqa__line {
   color: var(--on-dark);
 }
 
-.prof__out > div:last-child dd {
-  color: var(--accent);
+.prof__out > div:nth-child(3) dd:not([data-note]) {
+  color: var(--accent-ink);
 }
 
 .prof__fig {
@@ -435,11 +587,11 @@ html.js .gqa:not([data-in]) .gqa__line {
 }
 
 .lg--gemv {
-  background: rgba(232, 230, 223, 0.92);
+  background: rgba(20, 20, 19, 0.92);
 }
 
 .lg--small {
-  background: rgba(232, 230, 223, 0.5);
+  background: rgba(20, 20, 19, 0.5);
   height: 7px;
   align-self: flex-end;
   margin-bottom: 4px;
@@ -501,6 +653,7 @@ html.js .gqa:not([data-in]) .gqa__line {
   .prof__inner {
     grid-template-columns: 1fr;
     grid-template-areas:
+      'bar'
       'head'
       'copy'
       'out'
@@ -514,8 +667,23 @@ html.js .gqa:not([data-in]) .gqa__line {
 
   .prof__out {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     column-gap: 12px;
+  }
+
+  .prof__out dd {
+    font-size: clamp(17px, 4.6vw, 26px);
+  }
+
+  .prof__busy dd {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .prof__meter {
+    width: 100%;
+    height: 5px;
   }
 
   .prof__out > div {
@@ -599,7 +767,7 @@ html.js .gqa:not([data-in]) .gqa__line {
 }
 
 .sv-slot {
-  fill: rgba(232, 230, 223, 0.06);
+  fill: rgba(20, 20, 19, 0.06);
 }
 
 .sv-bar {
@@ -651,6 +819,148 @@ html.js .gqa:not([data-in]) .gqa__line {
   fill: var(--on-dark);
 }
 
+.sv-done {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+
+.sv-done--b {
+  fill: var(--accent-ink);
+}
+
+.sv-bar:not(.sv-bar--b)[data-done] {
+  fill: var(--ink);
+}
+
+.sv-out {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+  margin-top: 18px;
+}
+
+.sv-out > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.sv-out dt {
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.sv-out dd {
+  margin-top: 4px;
+  font-size: clamp(24px, 2.2vw, 34px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.sv-out dd span {
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.sv-out .is-mine dd {
+  color: var(--accent-ink);
+}
+
+/* Kernel versions -------------------------------------------------------------------------------- */
+
+.kbars__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 20px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--rule-2);
+  color: var(--ink-3);
+}
+
+.kbars__unit {
+  font-size: 12px;
+}
+
+.kbars__row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 4fr) minmax(0, 5fr) 4rem;
+  gap: 16px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.kbars__name .num {
+  color: var(--ink);
+  margin-right: 4px;
+}
+
+.kbars__track {
+  position: relative;
+  height: 12px;
+}
+
+.kbars__track i {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 20, 19, 0.42);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.kbars__row.is-best .kbars__track i {
+  background: var(--accent);
+}
+
+.kbars__row.is-ref .kbars__track i {
+  background: transparent;
+  outline: 1px solid var(--ink-2);
+  outline-offset: -1px;
+}
+
+.kbars__val {
+  text-align: right;
+  color: var(--ink);
+}
+
+.kbars__row.is-best .kbars__val {
+  color: var(--accent-ink);
+}
+
+.kbars__note {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+  opacity: 0;
+}
+
+.kbars__note b {
+  font-weight: 500;
+  color: var(--accent-ink);
+}
+
+@media (max-width: 640px) {
+  .kbars__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .kbars__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .sv-done {
+    display: none;
+  }
+}
+
 .serving__foot {
   display: flex;
   gap: 20px;
@@ -695,9 +1005,11 @@ html.js .gqa:not([data-in]) .gqa__line {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .speed__bar,
-  .gqa__line,
-  .prof__step {
+  .gqa__q,
+  .gqa__idx,
+  .prof__step,
+  .sv-end,
+  .sv-head {
     transition: none;
   }
 }

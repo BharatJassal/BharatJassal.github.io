@@ -164,3 +164,321 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Three headline ratios under the intro, on hairlines. */
+.engine__facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+  margin-top: 32px;
+  max-width: 40em;
+}
+
+.engine__facts > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-2);
+}
+
+.engine__facts dt {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.engine__facts dd {
+  margin-top: 6px;
+  font-size: clamp(26px, 2.4vw, 38px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+/* Pinned scenes ---------------------------------------------------------------------------------
+   A tall wrapper; the stage sticks below the nav while the wrapper scrolls past, and the scroll
+   position drives the figure. --len is the wrapper height in viewports. */
+
+.scene {
+  position: relative;
+  height: calc(var(--len, 2) * 100vh);
+  height: calc(var(--len, 2) * 100svh);
+  margin-top: clamp(72px, 10vh, 128px);
+}
+
+.scene__stage {
+  position: sticky;
+  top: var(--nav-h);
+  height: calc(100vh - var(--nav-h));
+  height: calc(100svh - var(--nav-h));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.scene__inner {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(16px, 2vw, 32px);
+  row-gap: clamp(20px, 3.4vh, 40px);
+  align-items: center;
+}
+
+/* Scroll progress through the chapter, drawn as the chapter's own top rule. */
+.scene__bar {
+  grid-column: 1 / -1;
+  align-self: start;
+  position: relative;
+  height: 1px;
+  background: var(--rule);
+}
+
+.scene__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.scene__text {
+  grid-column: 1 / span 5;
+  align-self: center;
+}
+
+.scene__fig {
+  grid-column: 7 / span 6;
+}
+
+.scene[data-layout='stack'] .scene__text {
+  grid-column: 1 / span 8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(16px, 2vw, 32px);
+  align-items: end;
+}
+
+.scene[data-layout='stack'] .scene__text .chapter__kicker {
+  grid-column: 1 / -1;
+}
+
+.scene[data-layout='stack'] .scene__text .chapter__line {
+  margin-top: 0;
+}
+
+.scene[data-layout='stack'] .scene__fig {
+  grid-column: 1 / -1;
+}
+
+/* Flow: the stage does not fit the viewport (or motion is reduced), so the chapter scrolls
+   normally and the figure scrubs as it passes. */
+.scene[data-flow] {
+  height: auto;
+  margin-top: clamp(96px, 14vh, 160px);
+}
+
+.scene[data-flow] .scene__stage {
+  position: relative;
+  top: auto;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+.scene[data-flow] .scene__bar {
+  background: var(--rule-2);
+}
+
+.scene[data-flow] .scene__bar i {
+  display: none;
+}
+
+/* Quantization chapter: the trade in three lines. */
+.qstats {
+  margin-top: 32px;
+  max-width: 30em;
+  border-top: 1px solid var(--rule-2);
+}
+
+.qstats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0 11px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.qstats dt {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.qstats dd {
+  font-size: 14.5px;
+  color: var(--ink);
+  text-align: right;
+}
+
+.qstats__to {
+  color: var(--ink-3);
+  font-family: var(--sans);
+}
+
+.chapter__fig .kbars {
+  margin-top: clamp(48px, 7vh, 80px);
+}
+
+/* Chapter rail in the left margin ------------------------------------------------------------- */
+
+.erail {
+  display: none;
+}
+
+@media (min-width: 1280px) and (min-height: 600px) {
+  .erail {
+    display: block;
+    position: fixed;
+    z-index: 5;
+    top: 50%;
+    left: calc(max(var(--gutter), (100vw - var(--maxw)) / 2) / 2 - 6px);
+    height: min(44vh, 360px);
+    width: 12px;
+    transform: translateY(-50%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.4s var(--ease-out),
+      visibility 0s linear 0.4s;
+  }
+
+  .erail[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.4s var(--ease-out),
+      visibility 0s;
+  }
+
+  .erail__line {
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .erail__line i {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform: scaleY(0);
+    transform-origin: center top;
+  }
+
+  .erail ol {
+    position: absolute;
+    inset: 0;
+  }
+
+  .erail li {
+    position: absolute;
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  .erail a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    color: var(--ink-3);
+    font-size: 11px;
+    transition: color 0.25s;
+  }
+
+  .erail a::before {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .erail .num {
+    position: absolute;
+    right: calc(100% + 6px);
+    font-size: 10.5px;
+  }
+
+  .erail__label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity 0.3s var(--ease-out),
+      transform 0.4s var(--ease-out);
+    pointer-events: none;
+  }
+
+  .erail li[data-active] a {
+    color: var(--accent-ink);
+  }
+
+}
+
+/* Chapter names only where the margin can hold them without touching the content. */
+@media (min-width: 1720px) and (min-height: 600px) {
+  .erail li[data-active] .erail__label,
+  .erail a:hover .erail__label,
+  .erail a:focus-visible .erail__label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .scene__text,
+  .scene__fig,
+  .scene[data-layout='stack'] .scene__text {
+    grid-column: 1 / -1;
+  }
+
+  .scene__inner {
+    row-gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .engine__facts dd {
+    font-size: 24px;
+  }
+
+  .scene[data-layout='stack'] .scene__text {
+    grid-template-columns: 1fr;
+  }
+
+  .scene[data-layout='stack'] .scene__text .chapter__line {
+    margin-top: 14px;
+  }
+
+  .scene .chapter__line {
+    margin-top: 14px;
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  .scene .chapter__kicker {
+    margin-bottom: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .erail,
+  .erail__label {
+    transition: none;
+  }
+}

@@ -1,23 +1,33 @@
 import { useRef } from 'react';
+import { person, education, experience } from '../content.js';
 import { useScrollScene } from '../lib/scroll.js';
 import './about.css';
 
-const TEXT =
-  "I'm in my third year of Software Design at Queen's, with a minor in mathematics. The work I like most starts with a profiler and ends with a number that moved: find where the time goes, change one thing, measure again. I also teach discrete structures, and the habit carries over. Make every step easy to check.";
+// About, kept short for the home page: the working loop in three lines, lit one at a time as the
+// section moves up the screen, then the facts as a ruled spec sheet.
 
-const WORDS = TEXT.split(' ');
+const LOOP = ['Find where the time goes.', 'Change one thing.', 'Measure again.'];
 
-// Words brighten in reading order as the paragraph moves up the screen. One CSS variable per frame;
-// each word works out its own opacity from its index in CSS.
+const teaching = experience.find((e) => e.id === 'teaching');
+
+const SPEC = [
+  ['Program', person.program],
+  ['Minor', person.minor.replace(/^Minor in /, '')],
+  ['CGPA', `${education.gpa} / ${education.gpaScale}`, true],
+  ['Standing', education.honours],
+  ['Teaching', teaching ? `TA, ${teaching.detail}` : null],
+].filter((r) => r[1]);
+
 export default function About() {
   const ref = useRef(null);
-  const para = useRef(null);
+  const loop = useRef(null);
+
   useScrollScene(
     ref,
     (p) => {
-      para.current.style.setProperty('--p', p.toFixed(4));
+      loop.current.style.setProperty('--p', p.toFixed(4));
     },
-    { range: (top, h, vh) => [top - vh * 0.75, top + h - vh * 0.55], smooth: 110 },
+    { range: (top, h, vh) => [top - vh * 0.7, top + h * 0.55 - vh * 0.5], smooth: 110 },
   );
 
   return (
@@ -26,13 +36,33 @@ export default function About() {
         <h2 className="kicker about__label" id="about-title">
           About
         </h2>
-        <p className="about__text" ref={para} style={{ '--n': WORDS.length }}>
-          {WORDS.map((w, i) => (
-            <span key={i} style={{ '--i': i }}>
-              {w}{' '}
-            </span>
-          ))}
-        </p>
+
+        <div className="about__body">
+          <ol className="about__loop" ref={loop} aria-label="How I work">
+            {LOOP.map((line, i) => (
+              <li key={line} style={{ '--k': i }}>
+                <span className="num about__n" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="about__line">{line}</span>
+              </li>
+            ))}
+          </ol>
+
+          <p className="about__note">
+            Third year of Software Design at Queen's. I also teach discrete structures, and the
+            habit carries over: make every step easy to check.
+          </p>
+
+          <dl className="about__spec">
+            {SPEC.map(([k, v, num]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd className={num ? 'num' : undefined}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
